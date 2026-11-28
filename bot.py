@@ -24756,7 +24756,14 @@ async def process_pre_checkout(
             if months not in PREMIUM_PLANS:
                 raise ValueError("Invalid Premium plan")
 
-            if price != PREMIUM_PLANS[months]["price"]:
+            base_price = PREMIUM_PLANS[months]["price"]
+            discount = PREMIUM_PLANS[months]["discount"]
+
+            expected_price = round(
+                base_price * (100 - discount) / 100
+            )
+
+            if price != expected_price:
                 raise ValueError("Price changed")
 
             if query.total_amount != price:
