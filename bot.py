@@ -12067,16 +12067,17 @@ def main_menu_keyboard(
 
     # Звёздочка отображается только без Premium
     premium_mark = "" if premium_active else " ⭐"
+    
 
     if language == "en":
-        receipt_text = "🧾 Scan receipt" + premium_mark
-        ai_button_text = "🤖 AI recommendations" + premium_mark
-        investments_button_text = "📈 Investments" + premium_mark
+        receipt_text = "⭐ 🧾 Scan receipt" if not premium_active else "🧾 Scan receipt"
+        ai_button_text = "⭐ 🤖 AI recommendations" if not premium_active else "🤖 AI recommendations"
+        investments_button_text = "⭐ 📈 Investments" if not premium_active else "📈 Investments"
         currency_converter_text = "🔄 Currency converter"
     else:
-        receipt_text = "🧾 По чеку" + premium_mark
-        ai_button_text = "🤖 ИИ-рекомендации" + premium_mark
-        investments_button_text = "📈 Инвестиции" + premium_mark
+        receipt_text = "⭐ 🧾 По чеку" if not premium_active else "🧾 По чеку"
+        ai_button_text = "⭐ 🤖 ИИ-рекомендации" if not premium_active else "🤖 ИИ-рекомендации"
+        investments_button_text = "⭐ 📈 Инвестиции" if not premium_active else "📈 Инвестиции"
         currency_converter_text = "🔄 Перевод валют"
 
     return InlineKeyboardMarkup(
