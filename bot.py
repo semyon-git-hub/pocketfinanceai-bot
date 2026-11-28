@@ -12858,8 +12858,17 @@ async def start_handler(
     # ДОКУМЕНТЫ ПРИНЯТЫ + ЯЗЫК ВЫБРАН
     # --------------------------------------------------------
 
+    menu_text = t(language, "main_menu")
+
+    if not is_premium_active(user_id):
+        menu_text += (
+            "\n\n⭐ — Premium-функции"
+            if language == "ru"
+            else "\n\n⭐ — Premium features"
+        )
+
     await message.answer(
-        t(language, "main_menu"),
+        menu_text,
         reply_markup=main_menu_keyboard(language, user_id),
     )
 
@@ -13153,7 +13162,7 @@ def main_menu_keyboard(
     ) + premium_mark
 
     investments_text = t(language, "investments") + premium_mark
-    
+
     currency_converter_text = (
         "🔄 Currency converter" if language == "en"
         else "🔄 Перевод валют"
