@@ -6089,9 +6089,7 @@ async def investment_main_menu_handler(
 
     user_id = callback.from_user.id
 
-    language = get_language(
-        user_id
-    )
+    language = get_language(user_id)
 
     await callback.answer()
 
@@ -6101,11 +6099,10 @@ async def investment_main_menu_handler(
             "main_menu",
         ),
         reply_markup=main_menu_keyboard(
-            language
-            callback.from_user.id,
+            language,
+            user_id,
         ),
     )
-
 
 # ============================================================
 # ОПРЕДЕЛЕНИЕ ВОЛАТИЛЬНОСТИ
