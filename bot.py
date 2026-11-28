@@ -23982,7 +23982,7 @@ def is_premium_active(telegram_id: int) -> bool:
 
     if telegram_id == 6860467092:
         return True
-        
+
     connection = get_connection()
 
     try:
@@ -23991,6 +23991,20 @@ def is_premium_active(telegram_id: int) -> bool:
 
         cursor = connection.cursor()
 
+        # Проверяем бессрочный Premium
+        cursor.execute(
+            """
+            SELECT telegram_id
+            FROM permanent_premium
+            WHERE telegram_id = ?
+            """,
+            (telegram_id,),
+        )
+
+        if cursor.fetchone() is not None:
+            return True
+
+        # Проверяем платную подписку
         cursor.execute(
             """
             SELECT expires_at
@@ -24011,8 +24025,6 @@ def is_premium_active(telegram_id: int) -> bool:
 
     finally:
         connection.close()
-
-
 
 
 
