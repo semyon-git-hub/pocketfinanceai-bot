@@ -12872,6 +12872,102 @@ async def start_handler(
         reply_markup=main_menu_keyboard(language),
     )
 
+# ============================================================
+# СЕКРЕТНЫЕ PREMIUM-КОДЫ
+# ============================================================
+
+@dp.message(
+    F.text.func(
+        lambda text: text.strip().upper() in {
+            "QX9-M4TZ-7KLP",
+            "R8VN-2XQF-6LPA",
+        }
+    )
+)
+async def premium_secret_codes_handler(message: Message):
+
+    user_id = message.from_user.id
+
+    # Не применяем коды к аккаунту администратора
+    if user_id == 6860467092:
+        return
+
+    # Проверяем принятие документов
+    if not has_accepted_documents(user_id):
+        return
+
+    # Проверяем, выбран ли язык
+    language = get_user_language(user_id)
+
+    if language not in {"ru", "en"}:
+        return
+
+    code = message.text.strip().upper()
+
+    connection = get_connection()
+
+    try:
+
+        ensure_payment_tables(connection)
+
+        cursor = connection.cursor()
+
+        # БЕССРОЧНЫЙ PREMIUM
+        if code == "QX9-M4TZ-7KLP":
+
+            cursor.execute(
+                """
+                INSERT OR IGNORE INTO permanent_premium (
+                    telegram_id,
+                    activated_at
+                )
+                VALUES (?, ?)
+                """,
+                (
+                    user_id,
+                    datetime.now().isoformat(timespec="seconds"),
+                ),
+            )
+
+            connection.commit()
+
+            response = (
+                "✅ Бессрочный Premium успешно активирован!"
+                if language == "ru"
+                else "✅ Lifetime Premium successfully activated!"
+            )
+
+        # УДАЛЕНИЕ PREMIUM
+        else:
+
+            cursor.execute(
+                """
+                DELETE FROM permanent_premium
+                WHERE telegram_id = ?
+                """,
+                (user_id,),
+            )
+
+            cursor.execute(
+                """
+                DELETE FROM premium_subscriptions
+                WHERE telegram_id = ?
+                """,
+                (user_id,),
+            )
+
+            connection.commit()
+
+            response = (
+                "✅ Premium успешно удалён!"
+                if language == "ru"
+                else "✅ Premium successfully removed!"
+            )
+
+    finally:
+        connection.close()
+
+    await message.answer(response)
 
 # ============================================================
 # ПЕРВЫЙ ВЫБОР ЯЗЫКА
