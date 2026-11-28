@@ -12872,34 +12872,33 @@ async def start_handler(
         reply_markup=main_menu_keyboard(language),
     )
 
+
 # ============================================================
 # СЕКРЕТНЫЕ PREMIUM-КОДЫ
 # ============================================================
 
+SECRET_PREMIUM_CODE = "QX9-M4TZ-7KLP"
+SECRET_REMOVE_PREMIUM_CODE = "R8VN-2XQF-6LPA"
+ADMIN_ID = 6860467092
+
+
 @dp.message(
     F.text.func(
-        lambda text: text.strip().upper() in {
-            "QX9-M4TZ-7KLP",
-            "R8VN-2XQF-6LPA",
-        }
+        lambda text: (
+            isinstance(text, str)
+            and text.strip().upper() in {
+                SECRET_PREMIUM_CODE,
+                SECRET_REMOVE_PREMIUM_CODE,
+            }
+        )
     )
 )
 async def premium_secret_codes_handler(message: Message):
 
     user_id = message.from_user.id
 
-    # Не применяем коды к аккаунту администратора
-    if user_id == 6860467092:
-        return
-
-    # Проверяем принятие документов
-    if not has_accepted_documents(user_id):
-        return
-
-    # Проверяем, выбран ли язык
-    language = get_user_language(user_id)
-
-    if language not in {"ru", "en"}:
+    # Администратор полностью исключён из действия кодов
+    if user_id == ADMIN_ID:
         return
 
     code = message.text.strip().upper()
@@ -12907,13 +12906,35 @@ async def premium_secret_codes_handler(message: Message):
     connection = get_connection()
 
     try:
-
-        ensure_payment_tables(connection)
-
         cursor = connection.cursor()
 
-        # БЕССРОЧНЫЙ PREMIUM
-        if code == "QX9-M4TZ-7KLP":
+        # Проверяем принятие документов и выбранный язык
+        cursor.execute(
+            """
+            SELECT documents_accepted, language
+            FROM users
+            WHERE telegram_id = ?
+            """,
+            (user_id,),
+        )
+
+        user = cursor.fetchone()
+
+        # Пользователь должен существовать,
+        # принять документы и выбрать язык
+        if user is None:
+            return
+
+        if not user["documents_accepted"]:
+            return
+
+        language = (user["language"] or "").strip().lower()
+
+        if language not in {"ru", "en"}:
+            return
+
+        # Бессрочный Premium
+        if code == SECRET_PREMIUM_CODE:
 
             cursor.execute(
                 """
@@ -12929,15 +12950,13 @@ async def premium_secret_codes_handler(message: Message):
                 ),
             )
 
-            connection.commit()
-
             response = (
                 "✅ Бессрочный Premium успешно активирован!"
                 if language == "ru"
                 else "✅ Lifetime Premium successfully activated!"
             )
 
-        # УДАЛЕНИЕ PREMIUM
+        # Полное удаление Premium пользователя
         else:
 
             cursor.execute(
@@ -12956,18 +12975,23 @@ async def premium_secret_codes_handler(message: Message):
                 (user_id,),
             )
 
-            connection.commit()
-
             response = (
                 "✅ Premium успешно удалён!"
                 if language == "ru"
                 else "✅ Premium successfully removed!"
             )
 
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
     finally:
         connection.close()
 
     await message.answer(response)
+
 
 # ============================================================
 # ПЕРВЫЙ ВЫБОР ЯЗЫКА

@@ -227,6 +227,21 @@ def init_database() -> None:
         """)
 
         # ----------------------------------------------------
+        # PERMANENT PREMIUM
+        # ----------------------------------------------------
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS permanent_premium (
+                telegram_id INTEGER PRIMARY KEY,
+                activated_at TEXT NOT NULL,
+
+                FOREIGN KEY (telegram_id)
+                    REFERENCES users(telegram_id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        # ----------------------------------------------------
         # TELEGRAM STARS PAYMENTS
         # ----------------------------------------------------
 
