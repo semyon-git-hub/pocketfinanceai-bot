@@ -14035,7 +14035,7 @@ async def _ask_openrouter_receipt(
         ]
 
     payload = {
-        "model": "google/gemma-4-31b-it:free",
+        "model": "openrouter/free",
 
         "messages": [
             {
