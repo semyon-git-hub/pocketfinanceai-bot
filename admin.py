@@ -63,7 +63,10 @@ ADMIN_HOST = os.getenv(
 )
 
 ADMIN_PORT = int(
-    os.getenv("ADMIN_PORT", "8000")
+    os.getenv(
+        "PORT",
+        os.getenv("ADMIN_PORT", "8000"),
+    )
 )
 
 
