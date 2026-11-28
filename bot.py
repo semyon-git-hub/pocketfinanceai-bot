@@ -9976,6 +9976,7 @@ def extract_money_fallback(
 async def ask_openrouter(
     prompt: str,
     max_attempts: int = 2,
+    max_tokens: int = 256,
 ):
     if not OPENROUTER_API_KEY:
         print("OpenRouter error: API key is missing")
@@ -10001,7 +10002,7 @@ async def ask_openrouter(
                 "content": prompt,
             }
         ],
-        "max_tokens": 256,
+        "max_tokens": max_tokens,
     }
 
     for attempt in range(max_attempts):
@@ -13508,17 +13509,173 @@ async def receipt_scan_callback(
     )
 
 # ============================================================
-# РАСПОЗНАВАНИЕ И ПОДГОТОВКА ЧЕКА
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РАСПОЗНАВАНИЯ ЧЕКА
+# ============================================================
+
+def _receipt_parse_money(value):
+
+    raw = str(value).replace("\u00a0", " ").strip()
+    raw = re.sub(r"[^0-9,.\s]", "", raw)
+    raw = re.sub(r"\s+", "", raw)
+
+    if not raw:
+        return None
+
+    if "," in raw and "." in raw:
+
+        if raw.rfind(",") > raw.rfind("."):
+            raw = raw.replace(".", "").replace(",", ".")
+        else:
+            raw = raw.replace(",", "")
+
+    else:
+        raw = raw.replace(",", ".")
+
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+
+    if value <= 0 or value > 100000000:
+        return None
+
+    return round(value, 2)
+
+
+def _receipt_equal_prices(text):
+
+    values = []
+
+    for line in text.splitlines():
+
+        match = re.search(
+            r"=\s*([0-9][0-9\s\u00a0]*[.,]\d{2,3})(?!\d)",
+            line,
+        )
+
+        if match:
+
+            value = _receipt_parse_money(match.group(1))
+
+            if value is not None:
+                values.append(value)
+
+    return values
+
+
+def _receipt_verified_item_prices(text):
+
+    values = []
+
+    for line in text.splitlines():
+
+        equal_match = re.search(
+            r"=\s*([0-9][0-9\s\u00a0]*[.,]\d{2,3})(?!\d)",
+            line,
+        )
+
+        if equal_match:
+
+            value = _receipt_parse_money(equal_match.group(1))
+
+            if value is not None:
+                values.append(value)
+
+            continue
+
+        calc_match = re.search(
+            r"(?<!\w)(\d+(?:[.,]\d+)?)\s*"
+            r"(?:шт\.?|wt\.?|wт\.?|кг|гр?\.?|г|л|мл|kr)?"
+            r"\s*[xх×*]\s*(\d+[.,]\d{2,3})(?!\d)",
+            line,
+            flags=re.IGNORECASE,
+        )
+
+        if calc_match:
+
+            quantity = _receipt_parse_money(
+                calc_match.group(1)
+            )
+
+            unit_price = _receipt_parse_money(
+                calc_match.group(2)
+            )
+
+            if quantity is not None and unit_price is not None:
+                values.append(round(quantity * unit_price, 2))
+
+    return values
+
+
+def _receipt_is_service_line(line):
+
+    normalized = line.casefold().replace("ё", "е")
+
+    excluded = (
+        "итого", "итог", "всего", "к оплате", "сумма",
+        "наличные", "наличными", "безналич", "оплата",
+        "оплачено", "внесено", "получено", "сдача",
+        "банковская карта", "эквайринг",
+        "скидка", "скидки", "ваша выгода", "ндс", "налог",
+        "касса", "кассир", "продавец", "магазин",
+        "адрес", "телефон", "маг/кас", "область",
+        "улица", "ул.", "hror", "hrog",
+        "инн", "кпп", "огрн", "ккт", "фискальн",
+        "документ", "номер чека", "смена",
+        "регистрация", "операция", "место расчетов",
+        "спасибо за покупку", "спасибо",
+        "приход", "расход", "возврат",
+        "total", "grand total", "subtotal",
+        "amount due", "total due",
+        "cash", "payment", "paid", "change",
+        "tendered", "discount", "tax", "vat",
+        "receipt", "cashier", "store",
+        "address", "invoice", "transaction",
+        "terminal", "register", "shift", "fiscal",
+    )
+
+    return any(word in normalized for word in excluded)
+
+
+def _receipt_clean_product_name(value):
+
+    name = str(value or "")
+
+    name = re.sub(
+        r"\b(?:НДС|HAC|VAT)\b.*$",
+        "",
+        name,
+        flags=re.IGNORECASE,
+    )
+
+    name = name.replace("|", " ").replace("_", " ")
+
+    name = re.sub(r"\s+", " ", name).strip(
+        " .,:;|_—–-{}[]()\t"
+    )
+
+    if len(re.findall(r"[А-Яа-яЁёA-Za-z]", name)) < 3:
+        return ""
+
+    if _receipt_is_service_line(name):
+        return ""
+
+    return name
+
+
+# ============================================================
+# ОСНОВНОЙ ПАРСЕР ЧЕКА
 # ============================================================
 
 def parse_receipt_text(text: str) -> dict:
+
     lines = [
         re.sub(r"\s+", " ", line).strip()
         for line in text.splitlines()
         if line.strip()
     ]
 
-    upper_text = text.upper()
+    upper_text = text.upper().replace("Ё", "Е")
 
     result = {
         "amount": None,
@@ -13529,211 +13686,401 @@ def parse_receipt_text(text: str) -> dict:
     }
 
     # Валюта
-    if re.search(r"RUB|РУБ|₽", upper_text):
-        result["currency"] = "RUB"
-    elif re.search(r"USD|ДОЛЛАР|\$", upper_text):
-         result["currency"] = "USD"
+    if re.search(r"\bUSD\b|ДОЛЛАР|\$", upper_text):
 
-    # Дата
+        result["currency"] = "USD"
+
+    elif (
+        re.search(r"\bRUB\b|РУБ|₽", upper_text)
+        or re.search(r"[А-Яа-яЁё]", text)
+    ):
+
+        result["currency"] = "RUB"
+
+    # Дата — поддерживаем и 26.11.26, и 26.11.2026
     date_match = re.search(
-        r"\b(\d{2})[./-](\d{2})[./-](20\d{2})\b",
-        text
+        r"\b(\d{2})[./-](\d{2})[./-](\d{2,4})\b",
+        text,
     )
 
     if date_match:
+
         day, month, year = date_match.groups()
 
+        if len(year) == 2:
+            year = "20" + year
+
         try:
+
             result["date"] = datetime.strptime(
                 f"{day}.{month}.{year}",
-                "%d.%m.%Y"
+                "%d.%m.%Y",
             ).date().isoformat()
+
         except ValueError:
             pass
 
     # Время
     time_match = re.search(
         r"\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\b",
-        text
+        text,
     )
 
     if time_match:
+
         result["time"] = (
             f"{int(time_match.group(1)):02d}:"
             f"{time_match.group(2)}"
         )
 
+    pending_names = []
 
-    # Строки, которые не являются товарами (RU + EN)
-    excluded_words = (
-        # Итоги и суммы — русский
-        "итого", "всего", "к оплате", "сумма",
-        "общая сумма", "сумма покупки", "сумма чека",
-        "без скидок", "с учетом скидок",
+    def add_item(name, price):
 
-        # Оплата — русский
-        "наличные", "наличными", "безналичными",
-        "оплата", "оплачено", "внесено",
-        "получено", "сдача", "кредит",
-        "банковская карта", "карта", "эквайринг",
+        clean_name = _receipt_clean_product_name(name)
 
-        # Скидки и налоги — русский
-        "скидка", "скидки", "ндс", "налог",
-        "налогообложение", "ставка ндс",
+        if not clean_name:
+            return
 
-        # Информация о магазине — русский
-        "чек", "касса", "кассир", "продавец",
-        "магазин", "адрес", "телефон",
-        "инн", "кпп", "огрн", "ккт", "фн",
-        "фп", "фд", "фискальный", "фиск",
-        "документ", "номер чека", "продажа",
-        "смена", "регистрация", "операция",
+        result["items"].append({
+            "name": clean_name,
+            "amount": price,
+            "category": "other_expense",
+        })
 
-        # Завершение покупки — русский
-        "спасибо за покупку", "спасибо",
-        "приход", "расход", "возврат",
-
-        # Totals — English
-        "total", "grand total", "subtotal",
-        "sub total", "amount due", "total due",
-        "balance due", "total amount",
-        "net total", "gross total",
-
-        # Payment — English
-        "cash", "cash payment", "card payment",
-        "credit card", "debit card", "payment",
-        "paid", "change", "tendered",
-        "amount paid", "received", "refund",
-
-        # Discounts and taxes — English
-        "discount", "discounts", "tax",
-        "taxes", "vat", "sales tax",
-        "tax amount", "tax rate",
-
-        # Store information — English
-        "receipt", "cashier", "store",
-        "address", "phone", "invoice",
-        "invoice number", "receipt number",
-        "transaction", "transaction id",
-        "terminal", "register", "shift",
-        "fiscal", "document number",
-        "serial number", "tax id",
-
-        # End of receipt — English
-        "thank you", "thank you for shopping",
-        "thank you for your purchase",
-        "come again", "customer copy",
+    quantity_pattern = re.compile(
+        r"\b\d+(?:[.,]\d+)?\s*"
+        r"(?:шт\.?|wt\.?|wт\.?|кг|гр?\.?|г|л|мл|kr)?"
+        r"\s*[xх×*]\s*\d",
+        flags=re.IGNORECASE,
     )
 
     for line in lines:
-        upper_line = line.upper().replace("Ё", "Е")
 
-        if any(
-            re.search(
-                rf"(?<!\w){re.escape(word.upper())}(?!\w)",
-                upper_line
-            )
-            for word in excluded_words
-        ):
+        if _receipt_is_service_line(line):
             continue
 
-        # Ищем итоговую цену товара после знака "="
+        # Сначала ищем итоговую стоимость после "=".
+        # Неважно, что после цены OCR добавил НДС или другие символы.
         equal_match = re.search(
-            r"=\s*([0-9][0-9\s.,]*[.,]\d{2,3})\s*$",
-            line
+            r"=\s*([0-9][0-9\s\u00a0]*[.,]\d{2,3})(?!\d)",
+            line,
         )
 
-        if not equal_match:
-            continue
+        price = None
 
-        raw_price = equal_match.group(1)
-        raw_price = re.sub(r"\s+", "", raw_price)
-        raw_price = re.sub(r"([,.])[,.]+", r"\1", raw_price)
+        if equal_match:
 
-        if re.search(r"[.,]\d{3}$", raw_price):
-            if raw_price[-1] == "0":
-                raw_price = raw_price[:-1]
-            else:
-                continue
-
-        try:
-            price = float(raw_price.replace(",", "."))
-        except ValueError:
-            continue
-
-        if price <= 0:
-            continue
-
-        item_part = line[:equal_match.start()].strip()
-        item_part = re.sub(r"^\s*\d+\s*", "", item_part)
-
-        item_part = re.sub(
-            r"\s+\d+[.,]\d{2}\s*[xх×*]\s*\d+(?:[.,]\d{1,3})?\s*$",
-            "",
-            item_part,
-            flags=re.IGNORECASE,
-        ).strip()
-
-        name = re.sub(
-            r"^[^А-Яа-яЁёA-Za-z]+|[^А-Яа-яЁёA-Za-z0-9]+$",
-            "",
-            item_part
-        ).strip()
-
-        if len(name) < 2:
-            continue
-
-        normalized_name = name.upper().replace("Ё", "Е")
-
-        if any(
-            word in normalized_name
-            for word in (
-                "ИТОГО",
-                "ИТОГ",
-                "ВСЕГО",
-                "К ОПЛАТЕ",
-                "СУММА",
-                "НАЛИЧНЫМИ",
-                "ВНЕСЕНО",
-                "СДАЧА",
-                "СКИДКА",
+            price = _receipt_parse_money(
+                equal_match.group(1)
             )
-        ):
+
+        else:
+
+            # Резерв: количество × цена за единицу.
+            calc_match = re.search(
+                r"(?<!\w)(\d+(?:[.,]\d+)?)\s*"
+                r"(?:шт\.?|wt\.?|wт\.?|кг|гр?\.?|г|л|мл|kr)?"
+                r"\s*[xх×*]\s*(\d+[.,]\d{2,3})(?!\d)",
+                line,
+                flags=re.IGNORECASE,
+            )
+
+            if calc_match:
+
+                quantity = _receipt_parse_money(
+                    calc_match.group(1)
+                )
+
+                unit_price = _receipt_parse_money(
+                    calc_match.group(2)
+                )
+
+                if quantity is not None and unit_price is not None:
+                    price = round(quantity * unit_price, 2)
+
+        if price is not None:
+
+            prefix = (
+                line[:equal_match.start()]
+                if equal_match
+                else line
+            )
+
+            calc_match = quantity_pattern.search(prefix)
+
+            if calc_match:
+                prefix = prefix[:calc_match.start()]
+
+            line_name = _receipt_clean_product_name(prefix)
+
+            if line_name:
+
+                for pending in pending_names:
+                    add_item(pending, None)
+
+                pending_names = []
+
+                add_item(line_name, price)
+
+            else:
+
+                # Название могло находиться в предыдущих строках.
+                # Последние две строки объединяем как возможное продолжение.
+                if len(pending_names) > 2:
+
+                    for pending in pending_names[:-2]:
+                        add_item(pending, None)
+
+                    name = " ".join(pending_names[-2:])
+
+                else:
+
+                    name = " ".join(pending_names)
+
+                pending_names = []
+
+                add_item(name, price)
+
             continue
 
-        normalized_name = name.lower()
-        normalized_name = normalized_name.replace("маспо", "масло")
-        normalized_name = normalized_name.replace("ряненка", "ряженка")
+        # Не принимаем строку количества и цены за название товара.
+        if quantity_pattern.search(line):
+            continue
 
-        category = "other_expense"
+        # Сохраняем названия, даже если цена пока не найдена.
+        candidate_name = _receipt_clean_product_name(line)
 
-        result["items"].append({
-            "name": name,
-            "amount": price,
-            "category": category,
-        })
+        if candidate_name:
+            pending_names.append(candidate_name)
 
+    # Сохраняем товары, для которых OCR не нашёл цену.
+    for pending in pending_names:
+        add_item(pending, None)
 
-    
-    # Определяем общую сумму чека
-    result["amount"] = extract_receipt_total(
-        text,
-        result["items"]
-    )
-
-    # Резерв: сумма товаров, если итог чека не найден
-    if (
-        result["amount"] is None
-        and result["items"]
-        and all(item["amount"] is not None for item in result["items"])
-    ):
-        result["amount"] = round(
-            sum(item["amount"] for item in result["items"]),
-            2
-        )
+    # Итог ищем отдельно от суммы найденных товаров.
+    result["amount"] = extract_receipt_total(text, None)
 
     return result
 
+
+# ============================================================
+# ПОЛНОЕ ИЗВЛЕЧЕНИЕ ТОВАРОВ ЧЕРЕЗ OPENROUTER
+# ============================================================
+
+async def parse_receipt_items_with_openrouter(
+    ocr_text: str,
+    fallback_items: list | None = None,
+) -> list:
+
+    fallback_items = fallback_items or []
+
+    verified_prices = _receipt_verified_item_prices(ocr_text)
+
+    prompt = f"""
+You are an accurate retail receipt line-item extraction system.
+
+The input is raw OCR text from a real shopping receipt.
+OCR may contain spelling errors, merged lines, broken words,
+and product descriptions split across multiple lines.
+
+TASK:
+
+Extract EVERY distinct purchased product in the exact order
+shown on the receipt.
+
+Do not stop after five products.
+Do not omit a product just because its price is unclear.
+
+A product name may occupy one, two, or more consecutive lines.
+Join continuation lines belonging to the same product,
+but keep different products separate.
+
+PRICE RULES:
+
+- amount must be the FINAL amount charged for that product line.
+- When a line contains quantity x unit price = line total,
+  use the number AFTER '='.
+- Never use the unit price before '=' as the product amount.
+- Never use quantity, weight, package size, barcode, tax,
+  cash received, change, discount, or the receipt grand total
+  as a product price.
+- If a product's final line amount cannot be linked confidently,
+  set amount to null.
+- Do not invent prices.
+- Do not calculate a missing price by subtracting from the receipt total.
+
+NAME RULES:
+
+- Correct obvious OCR spelling mistakes only when the intended
+  product is clear from context.
+- Preserve meaningful brand, product type, flavour, size
+  and weight when visible.
+- Do not replace a specific product with a generic word such as 'food'.
+- Do not invent brands or product details that are absent from OCR.
+
+EXCLUDE:
+
+Store names, addresses, cashier, receipt identifiers, totals,
+payment method, cash received, change, savings, discounts,
+tax/VAT lines, and fiscal data.
+
+Verified final line amounts found directly after '=' in OCR,
+in receipt order:
+
+{json.dumps(_receipt_equal_prices(ocr_text), ensure_ascii=False)}
+
+Use these amounts as the source of truth for lines containing '='.
+
+RAW OCR RECEIPT:
+
+{ocr_text}
+
+Return ONLY valid JSON in this exact structure:
+
+{{
+  "items": [
+    {{"name": "Product name", "amount": 12.34}},
+    {{"name": "Another product", "amount": null}}
+  ]
+}}
+
+No Markdown.
+No explanations.
+No additional keys.
+"""
+
+    try:
+
+        response = await ask_openrouter(
+            prompt,
+            max_attempts=2,
+            max_tokens=3500,
+        )
+
+    except Exception as e:
+
+        print("RECEIPT ITEM AI ERROR:", repr(e))
+        return fallback_items
+
+    if not response:
+
+        print("RECEIPT ITEM AI: EMPTY RESPONSE; USING LOCAL PARSER")
+        return fallback_items
+
+    cleaned = response.strip()
+
+    if cleaned.startswith("```"):
+
+        cleaned = re.sub(
+            r"^```(?:json)?",
+            "",
+            cleaned,
+            flags=re.IGNORECASE,
+        ).strip()
+
+        if cleaned.endswith("```"):
+            cleaned = cleaned[:-3].strip()
+
+    if not cleaned.startswith("{"):
+
+        match = re.search(
+            r"\{.*\}",
+            cleaned,
+            flags=re.DOTALL,
+        )
+
+        if match:
+            cleaned = match.group(0)
+
+    try:
+
+        parsed = json.loads(cleaned)
+
+    except (json.JSONDecodeError, TypeError) as e:
+
+        print("RECEIPT ITEM AI: INVALID JSON:", repr(e))
+        return fallback_items
+
+    raw_items = (
+        parsed.get("items")
+        if isinstance(parsed, dict)
+        else None
+    )
+
+    if not isinstance(raw_items, list) or not raw_items:
+
+        print("RECEIPT ITEM AI: NO ITEMS; USING LOCAL PARSER")
+        return fallback_items
+
+    available_prices = list(verified_prices)
+
+    result_items = []
+
+    for raw_item in raw_items:
+
+        if not isinstance(raw_item, dict):
+            continue
+
+        name = _receipt_clean_product_name(
+            raw_item.get("name", "")
+        )
+
+        if not name:
+            continue
+
+        raw_amount = raw_item.get("amount")
+
+        amount = None
+
+        if raw_amount is not None:
+            amount = _receipt_parse_money(raw_amount)
+
+        # Принимаем цену только тогда, когда она действительно
+        # присутствует среди итоговых цен в OCR.
+        if amount is not None:
+
+            matching_index = next(
+                (
+                    i
+                    for i, verified in enumerate(available_prices)
+                    if abs(verified - amount) <= 0.01
+                ),
+                None,
+            )
+
+            if matching_index is None:
+
+                print(
+                    "RECEIPT ITEM AI: REJECTED UNVERIFIED PRICE:",
+                    name,
+                    amount,
+                )
+
+                amount = None
+
+            else:
+
+                available_prices.pop(matching_index)
+
+        result_items.append({
+            "name": name,
+            "amount": amount,
+            "category": "other_expense",
+        })
+
+    if not result_items:
+        return fallback_items
+
+    print("RECEIPT AI EXTRACTED ITEMS:", result_items)
+
+    print(
+        "RECEIPT PRICE CHECK:",
+        "verified OCR prices =", verified_prices,
+        "unassigned OCR prices =", available_prices,
+    )
+
+    return result_items
 
 
 def extract_receipt_total(text: str, items=None):
@@ -14179,6 +14526,7 @@ No explanations.
             result = await ask_openrouter(
                 prompt,
                 max_attempts=1,
+                max_tokens=1200,
             )
         except Exception as e:
             print("RECEIPT AI BATCH ERROR:", repr(e))
@@ -14324,12 +14672,68 @@ async def receipt_photo_handler(
 
 
         pytesseract.pytesseract.tesseract_cmd = "tesseract"
-        
-        recognized_text = await asyncio.to_thread(
-            pytesseract.image_to_string,
-            image,
-            lang="rus+eng",
-            config="--oem 3 --psm 6",
+
+        ocr_variants = []
+
+        # Пробуем три режима Tesseract.
+        for psm in (6, 4, 11):
+
+            try:
+
+                candidate_text = await asyncio.to_thread(
+                    pytesseract.image_to_string,
+                    image,
+                    lang="rus+eng",
+                    config=f"--oem 3 --psm {psm}",
+                )
+
+                if not candidate_text.strip():
+                    continue
+
+                # Чем больше распознанных итоговых цен,
+                # тем выше приоритет результата.
+                score = (
+                    len(_receipt_equal_prices(candidate_text)) * 100
+                    + len(
+                        re.findall(
+                            r"[А-Яа-яЁёA-Za-z]{3,}",
+                            candidate_text,
+                        )
+                    ) * 2
+                    + len(candidate_text) / 1000
+                )
+
+                ocr_variants.append(
+                    (score, psm, candidate_text)
+                )
+
+            except Exception as e:
+
+                print(
+                    f"RECEIPT OCR PSM {psm} ERROR:",
+                    repr(e),
+                )
+
+        if not ocr_variants:
+
+            await status_message.edit_text(
+                "❌ Не удалось распознать чек. Попробуйте более чёткое фото."
+                if language == "ru"
+                else "❌ Could not recognize the receipt. Try a clearer photo."
+            )
+
+            return
+
+        # Выбираем наиболее информативный результат OCR.
+        best_score, selected_psm, recognized_text = max(
+            ocr_variants,
+            key=lambda item: item[0],
+        )
+
+        print(
+            "RECEIPT OCR SELECTED:",
+            "PSM =", selected_psm,
+            "SCORE =", best_score,
         )
 
         if not recognized_text.strip():
@@ -14344,10 +14748,47 @@ async def receipt_photo_handler(
         print(recognized_text)
         print("===== END RAW RECEIPT OCR =====")
 
+        # 1. Первичное извлечение данных локальным парсером.
         receipt_data = parse_receipt_text(recognized_text)
 
+        # 2. ИИ извлекает полный список товаров из всего OCR-текста.
+        receipt_data["items"] = await parse_receipt_items_with_openrouter(
+            recognized_text,
+            receipt_data.get("items", []),
+        )
+
+        # 3. Сначала локальный словарь категорий, затем ИИ.
         receipt_data["items"] = await classify_receipt_items(
             receipt_data.get("items", [])
+        )
+
+        # 4. Если итог чека не найден, рассчитываем его
+        # только тогда, когда цены определены у всех товаров.
+        if (
+            receipt_data.get("amount") is None
+            and receipt_data.get("items")
+            and all(
+                item.get("amount") is not None
+                for item in receipt_data["items"]
+            )
+        ):
+
+            receipt_data["amount"] = round(
+                sum(
+                    item["amount"]
+                    for item in receipt_data["items"]
+                ),
+                2,
+            )
+
+        print(
+            "RECEIPT FINAL ITEMS:",
+            receipt_data["items"],
+        )
+
+        print(
+            "RECEIPT FINAL TOTAL:",
+            receipt_data.get("amount"),
         )
 
         # Сохраняем данные чека
