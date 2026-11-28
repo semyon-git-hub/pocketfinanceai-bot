@@ -6102,6 +6102,7 @@ async def investment_main_menu_handler(
         ),
         reply_markup=main_menu_keyboard(
             language
+            callback.from_user.id,
         ),
     )
 
@@ -16625,7 +16626,7 @@ async def language_ru_handler(
 
     await callback.message.edit_text(
         t("ru", "main_menu"),
-        reply_markup=main_menu_keyboard("ru"),
+        reply_markup=main_menu_keyboard("ru", user_id),
     )
 
 
@@ -16657,7 +16658,7 @@ async def language_en_handler(
 
     await callback.message.edit_text(
         t("en", "main_menu"),
-        reply_markup=main_menu_keyboard("en"),
+        reply_markup=main_menu_keyboard("en", user_id),
     )
 
 # ============================================================
