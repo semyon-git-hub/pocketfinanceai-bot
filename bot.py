@@ -23903,7 +23903,7 @@ async def cleanup_payment_messages(bot, user_id):
                 print("PAYMENT MESSAGE DELETE ERROR:", repr(error))
 
 # ============================================================
-# DATABASE: ТАБЛИЦЫ ПЛАТЕЖЕЙ
+# DATABASE: ТАБЛИЦЫ ПЛАТЕЖЕЙ И PREMIUM
 # ============================================================
 
 def ensure_payment_tables(connection):
@@ -23915,6 +23915,17 @@ def ensure_payment_tables(connection):
             telegram_id INTEGER PRIMARY KEY,
             started_at TEXT NOT NULL,
             expires_at TEXT NOT NULL,
+
+            FOREIGN KEY (telegram_id)
+                REFERENCES users(telegram_id)
+                ON DELETE CASCADE
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS permanent_premium (
+            telegram_id INTEGER PRIMARY KEY,
+            activated_at TEXT NOT NULL,
 
             FOREIGN KEY (telegram_id)
                 REFERENCES users(telegram_id)
@@ -23938,7 +23949,6 @@ def ensure_payment_tables(connection):
                 ON DELETE CASCADE
         )
     """)
-
 
 # ============================================================
 # ДОБАВЛЕНИЕ МЕСЯЦЕВ К ДАТЕ
