@@ -14436,47 +14436,25 @@ Do not include Markdown or explanations.
     return result_items
 
 
+# ============================================================
+# БЕЗОПАСНОЕ ОПРЕДЕЛЕНИЕ ИТОГА ЧЕКА
+# ============================================================
+
 def extract_receipt_total(text: str, items=None):
+
     lines = [
         re.sub(r"\s+", " ", line).strip()
         for line in text.splitlines()
         if line.strip()
     ]
 
-    def parse_money(raw):
-        raw = raw.replace(" ", "").replace("\u00A0", "")
-        raw = re.sub(r"([,.])[,.]+", r"\1", raw)
-
-        if re.search(r"[.,]\d{3}$", raw):
-            if raw[-1] == "0":
-                raw = raw[:-1]
-            else:
-                return None
-
-        try:
-            return float(raw.replace(",", "."))
-        except ValueError:
-            return None
 
     amount_pattern = re.compile(
-        r"(?<!\d)(\d{1,3}(?:[ \u00A0]\d{3})+(?:[.,]\d{2,3})|"
-        r"\d{1,7}[.,]\d{2,3})(?!\d)"
+        r"(?<!\d)(\d{1,3}(?:[ \u00a0]\d{3})+"
+        r"(?:[.,]\d{2,3})|\d{1,7}[.,]\d{2,3})(?!\d)"
     )
 
-    # Сумма распознанных товаров — резервный вариант.
-    items_total = None
 
-    if items:
-        known_prices = [
-            float(item["amount"])
-            for item in items
-            if item.get("amount") is not None
-        ]
-
-        if known_prices:
-            items_total = round(sum(known_prices), 2)
-
-    # Явные обозначения итоговой суммы ПОСЛЕ скидок.
     discounted_labels = (
         "ИТОГ С УЧЕТОМ СКИДОК",
         "ИТОГО С УЧЕТОМ СКИДОК",
@@ -14484,10 +14462,7 @@ def extract_receipt_total(text: str, items=None):
         "ИТОГО СО СКИДКАМИ",
         "ИТОГ С СКИДКАМИ",
         "ИТОГО С СКИДКАМИ",
-        "ИТОГ СО СКИДКОЙ",
-        "ИТОГО СО СКИДКОЙ",
-        "ИТОГ С СКИДКОЙ",
-        "ИТОГО С СКИДКОЙ",
+
         "ИТОГ ПОСЛЕ СКИДКИ",
         "ИТОГО ПОСЛЕ СКИДКИ",
         "TOTAL AFTER DISCOUNT",
@@ -14498,7 +14473,7 @@ def extract_receipt_total(text: str, items=None):
         "TOTAL TO PAY",
     )
 
-    # Обозначения суммы ДО скидок.
+
     before_discount_labels = (
         "ИТОГ БЕЗ СКИДОК",
         "ИТОГО БЕЗ СКИДОК",
@@ -14508,7 +14483,7 @@ def extract_receipt_total(text: str, items=None):
         "SUBTOTAL",
     )
 
-    # Обычные обозначения итога, если скидки отдельно не указаны.
+
     regular_labels = (
         "СУММА К ОПЛАТЕ",
         "ИТОГО К ОПЛАТЕ",
@@ -14540,101 +14515,134 @@ def extract_receipt_total(text: str, items=None):
 
     discounted_candidates = []
     regular_candidates = []
-    other_amounts = []
+
 
     for index, line in enumerate(lines):
+
         normalized = line.upper().replace("Ё", "Е")
 
-        # Не учитываем строки с датами.
+        # Даты никогда не должны становиться денежной суммой.
         if re.search(
-            r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b",
-            normalized
+            r"\b\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4}\b",
+            normalized,
         ):
             continue
 
-        # Итог БЕЗ скидок никогда не выбираем,
-        # если есть отдельный итог С учётом скидок.
+
         if any(
             label in normalized
             for label in before_discount_labels
         ):
             continue
 
-        # Проверяем наличие обозначения итоговой суммы.
-        is_discounted_total = any(
+        is_discounted = any(
             label in normalized
             for label in discounted_labels
         )
 
-        is_regular_total = any(
+        is_regular = any(
             label in normalized
             for label in regular_labels
         )
 
-        # Не принимаем оплату, сдачу и скидки за итог.
-        if any(
-            label in normalized
-            for label in excluded_labels
-        ) and not is_discounted_total and not is_regular_total:
+        if (
+            any(label in normalized for label in excluded_labels)
+            and not is_discounted
+            and not is_regular
+        ):
             continue
 
-        amounts = amount_pattern.findall(line)
+        if not is_discounted and not is_regular:
+            continue
 
-        # Если подпись итога находится на отдельной строке,
-        # проверяем следующую строку с суммой.
+        # Ищем сумму после подписи итога.
+        label_list = (
+            discounted_labels
+            if is_discounted
+            else regular_labels
+        )
+
+        label_match = None
+
+        for label in label_list:
+
+            match = re.search(
+                r"(?<!\w)" + re.escape(label) + r"(?!\w)",
+                normalized,
+            )
+
+            if match:
+                label_match = match
+                break
+
+        if label_match:
+
+            amounts = amount_pattern.findall(
+                line[label_match.end():]
+            )
+
+        else:
+
+            amounts = []
+
+        # Если подпись и сумма находятся на разных строках.
         if (
-            (is_discounted_total or is_regular_total)
-            and not amounts
+            not amounts
             and index + 1 < len(lines)
         ):
+
             next_line = lines[index + 1]
-            amounts = amount_pattern.findall(next_line)
 
-        parsed_amounts = []
+            if not any(
+                label in next_line.upper()
+                for label in excluded_labels
+            ):
 
-        for raw in amounts:
-            amount = parse_money(raw)
+                amounts = amount_pattern.findall(
+                    next_line
+                )
 
-            if amount is not None and amount > 0:
-                parsed_amounts.append(amount)
-                other_amounts.append((index, amount))
-
-        if not parsed_amounts:
+        if not amounts:
             continue
 
-        if is_discounted_total:
-            for amount in parsed_amounts:
-                discounted_candidates.append((index, amount))
+        amount = _receipt_parse_money(
+            amounts[0]
+        )
 
-        elif is_regular_total:
-            for amount in parsed_amounts:
-                regular_candidates.append((index, amount))
+        if amount is None:
+            continue
 
-    # 1. Приоритет — итог С учётом скидок.
+        if is_discounted:
+            discounted_candidates.append(amount)
+        else:
+            regular_candidates.append(amount)
+
+    # Приоритет итогу после скидок.
     if discounted_candidates:
-        return round(
-            discounted_candidates[-1][1],
-            2
-        )
+        return discounted_candidates[-1]
 
-    # 2. Если отдельного итога со скидкой нет,
-    # используем обычный обозначенный итог.
+    # Затем обычному итогу.
     if regular_candidates:
-        return round(
-            regular_candidates[-1][1],
-            2
-        )
+        return regular_candidates[-1]
 
-    # 3. Если подписи итога не найдены,
-    # используем сумму распознанных товаров.
-    if items_total is not None:
-        return items_total
+    # Последний резерв — сумма товаров, только если цена есть
+    # абсолютно у каждого товара.
+    if items:
 
-    # 4. Последний резерв — последняя подходящая
-    # денежная сумма в чеке, а не самая большая.
-    if other_amounts:
-        return round(other_amounts[-1][1], 2)
+        if all(
+            item.get("amount") is not None
+            for item in items
+        ):
 
+            return round(
+                sum(
+                    item["amount"]
+                    for item in items
+                ),
+                2,
+            )
+
+    # Неизвестную сумму не выдумываем.
     return None
 
 
