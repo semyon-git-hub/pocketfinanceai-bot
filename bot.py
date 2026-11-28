@@ -12951,6 +12951,24 @@ async def premium_secret_codes_handler(message: Message):
                 ),
             )
 
+            cursor.execute(
+                """
+                SELECT telegram_id
+                FROM permanent_premium
+                WHERE telegram_id = ?
+                """,
+                (user_id,),
+            )
+
+            premium_saved = cursor.fetchone() is not None
+
+            print(
+                "PREMIUM CODE DEBUG:",
+                "user_id =", user_id,
+                "saved =", premium_saved,
+                "database =", DATABASE_NAME,
+            )
+
             response = (
                 "✅ Бессрочный Premium успешно активирован!"
                 if language == "ru"
