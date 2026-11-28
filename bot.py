@@ -12024,7 +12024,7 @@ async def cancel_operation_callback(
 
     await callback.message.answer(
         t(language, "operation_cancelled"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 # ============================================================
@@ -12049,7 +12049,7 @@ async def back_to_menu_callback(
 
     await callback.message.answer(
         t(language, "main_menu"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -12376,7 +12376,7 @@ async def operation_confirm(
 
     await callback.message.answer(
         t(language, "operation_saved"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -12405,7 +12405,7 @@ async def operation_cancel(
 
     await callback.message.answer(
         t(language, "operation_cancelled"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 # ============================================================
@@ -12433,7 +12433,7 @@ async def show_main_menu(message: Message):
 
     await message.answer(
         text,
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -12860,7 +12860,7 @@ async def start_handler(
 
     await message.answer(
         t(language, "main_menu"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -13058,7 +13058,7 @@ async def first_language_callback(
 
     await callback.message.answer(
         t(language, "main_menu"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -15101,7 +15101,7 @@ async def receipt_cancel_callback(
         "🏠 Главное меню"
         if language == "ru"
         else "🏠 Main menu",
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -15239,7 +15239,7 @@ async def receipt_confirm_callback(
         "✅ Чек сохранён. Все товары добавлены в расходы."
         if language == "ru"
         else "✅ Receipt saved. All items were added to expenses.",
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -16382,7 +16382,7 @@ async def transaction_cancel_text(
 
     await message.answer(
         t(language, "operation_cancelled"),
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -16411,14 +16411,14 @@ async def cancel_transaction_command(
 
         await message.answer(
             t(language, "operation_cancelled"),
-            reply_markup=main_menu_keyboard(language),
+            reply_markup=main_menu_keyboard(language, user_id),
         )
 
     else:
 
         await message.answer(
             t(language, "main_menu"),
-            reply_markup=main_menu_keyboard(language),
+            reply_markup=main_menu_keyboard(language, user_id),
         )
 
 
@@ -20216,7 +20216,7 @@ async def currency_converter_amount(
             "Ошибка конвертации. Откройте конвертер заново."
             if language == "ru"
             else "Conversion error. Please open the converter again.",
-            reply_markup=main_menu_keyboard(language),
+            reply_markup=main_menu_keyboard(language, user_id),
         )
         return
 
@@ -20377,7 +20377,7 @@ async def currency_converter_back_home(
 
     await callback.message.edit_text(
         text,
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 
@@ -24635,7 +24635,7 @@ async def premium_confirm_callback(callback: CallbackQuery):
             "Could not create the payment invoice. Please try again."
             if language == "en"
             else "Не удалось создать счёт. Попробуйте ещё раз.",
-            reply_markup=main_menu_keyboard(language),
+            reply_markup=main_menu_keyboard(language, user_id),
         )
 
 
@@ -24848,7 +24848,7 @@ async def donate_confirm_callback(callback: CallbackQuery):
             "Could not create the donation invoice. Please try again."
             if language == "en"
             else "Не удалось создать счёт. Попробуйте ещё раз.",
-            reply_markup=main_menu_keyboard(language),
+            reply_markup=main_menu_keyboard(language, user_id),
         )
 
 # ============================================================
@@ -24871,7 +24871,7 @@ async def payment_cancel_callback(callback: CallbackQuery):
         "🏠 Главное меню"
         if language == "ru"
         else "🏠 Main menu",
-        reply_markup=main_menu_keyboard(language),
+        reply_markup=main_menu_keyboard(language, user_id),
     )
 
 # ============================================================
@@ -25041,7 +25041,7 @@ async def successful_payment_handler(message: Message):
                 "🏠 Главное меню"
                 if language == "ru"
                 else "🏠 Main menu",
-                reply_markup=main_menu_keyboard(language),
+                reply_markup=main_menu_keyboard(language, user_id),
             )
             return
 
@@ -25059,7 +25059,7 @@ async def successful_payment_handler(message: Message):
             "🏠 Главное меню"
             if language == "ru"
             else "🏠 Main menu",
-            reply_markup=main_menu_keyboard(language),
+            reply_markup=main_menu_keyboard(language, user_id),
         )
 
     except Exception as error:
