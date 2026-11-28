@@ -12052,41 +12052,32 @@ async def back_to_menu_callback(
         reply_markup=main_menu_keyboard(language),
     )
 
+
 # ============================================================
 # MAIN MENU
 # ============================================================
 
 def main_menu_keyboard(
     language: str,
+    telegram_id: int,
 ) -> InlineKeyboardMarkup:
 
-    if language == "en":
-        income_text = "💰 Income"
-        expense_text = "💸 Expenses"
-        receipt_text = "🧾 Scan receipt"
-        statistics_text = "📊 Statistics"
-        discipline_text = "🎯 Financial discipline"
-        ai_text = "🤖 AI recommendations"
-        currency_converter_text = "🔄 Currency converter"
-        exchange_text = "💱 Exchange rates"
-        investments_text = "📈 Investments"
-        reminders_text = "⏰ Reminders"
-        settings_text = "⚙️ Settings"
-        information_text = "ℹ️ Information"
-    else:
-        income_text = "💰 Доходы"
-        expense_text = "💸 Расходы"
-        receipt_text = "🧾 По чеку"
-        statistics_text = "📊 Статистика"
-        discipline_text = "🎯 Финансовая дисциплина"
-        ai_text = "🤖 ИИ-рекомендации"
-        currency_converter_text = "🔄 Перевод валют"
-        exchange_text = "💱 Курсы валют"
-        investments_text = "📈 Инвестиции"
-        reminders_text = "⏰ Напоминания"
-        settings_text = "⚙️ Настройки"
-        information_text = "ℹ️ Информация"
+    # Проверяем Premium пользователя
+    premium_active = is_premium_active(telegram_id)
 
+    # Звёздочка отображается только без Premium
+    premium_mark = "" if premium_active else " ⭐"
+
+    if language == "en":
+        receipt_text = "🧾 Scan receipt" + premium_mark
+        ai_button_text = "🤖 AI recommendations" + premium_mark
+        investments_button_text = "📈 Investments" + premium_mark
+        currency_converter_text = "🔄 Currency converter"
+    else:
+        receipt_text = "🧾 По чеку" + premium_mark
+        ai_button_text = "🤖 ИИ-рекомендации" + premium_mark
+        investments_button_text = "📈 Инвестиции" + premium_mark
+        currency_converter_text = "🔄 Перевод валют"
 
     return InlineKeyboardMarkup(
         inline_keyboard=[
@@ -12118,7 +12109,7 @@ def main_menu_keyboard(
             ],
             [
                 InlineKeyboardButton(
-                    text=t(language, "ai_advice"),
+                    text=ai_button_text,
                     callback_data="personal_advice",
                 ),
                 InlineKeyboardButton(
@@ -12132,7 +12123,7 @@ def main_menu_keyboard(
                     callback_data="exchange_rates",
                 ),
                 InlineKeyboardButton(
-                    text=t(language, "investments"),
+                    text=investments_button_text,
                     callback_data="investments",
                 ),
             ],
@@ -12154,7 +12145,6 @@ def main_menu_keyboard(
             ],
         ]
     )
-
 
 
 
