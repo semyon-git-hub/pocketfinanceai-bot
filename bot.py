@@ -12070,14 +12070,14 @@ def main_menu_keyboard(
     
 
     if language == "en":
-        receipt_text = "⭐ 🧾 Scan receipt" if not premium_active else "🧾 Scan receipt"
-        ai_button_text = "⭐ 🤖 AI recommendations" if not premium_active else "🤖 AI recommendations"
-        investments_button_text = "⭐ 📈 Investments" if not premium_active else "📈 Investments"
+        receipt_text = "🧾 Scan receipt" + ("" if premium_active else " (⭐)")
+        ai_button_text = "🤖 AI recommendations" + ("" if premium_active else " (⭐)")
+        investments_button_text = "📈 Investments" + ("" if premium_active else " (⭐)")
         currency_converter_text = "🔄 Currency converter"
     else:
-        receipt_text = "⭐ 🧾 По чеку" if not premium_active else "🧾 По чеку"
-        ai_button_text = "⭐ 🤖 ИИ-рекомендации" if not premium_active else "🤖 ИИ-рекомендации"
-        investments_button_text = "⭐ 📈 Инвестиции" if not premium_active else "📈 Инвестиции"
+        receipt_text = "🧾 По чеку" + ("" if premium_active else " (⭐)")
+        ai_button_text = "🤖 ИИ-рекомендации" + ("" if premium_active else " (⭐)")
+        investments_button_text = "📈 Инвестиции" + ("" if premium_active else " (⭐)")
         currency_converter_text = "🔄 Перевод валют"
 
     return InlineKeyboardMarkup(
