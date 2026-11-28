@@ -13120,15 +13120,28 @@ async def accept_documents_handler(
 
 
 
+
 # ============================================================
 # ГЛАВНОЕ МЕНЮ — ТОЛЬКО INLINE
 # ============================================================
 
 def main_menu_keyboard(
     language: str,
+    telegram_id: int,
 ) -> InlineKeyboardMarkup:
 
-    receipt_text = "🧾 Scan receipt" if language == "en" else "🧾 По чеку"
+    premium_active = is_premium_active(telegram_id)
+
+    premium_mark = "" if premium_active else " (⭐)"
+
+    receipt_text = (
+        ("🧾 Scan receipt" if language == "en" else "🧾 По чеку")
+        + premium_mark
+    )
+
+    ai_text = t(language, "ai_advice") + premium_mark
+    investments_text = t(language, "investments") + premium_mark
+
     currency_converter_text = (
         "🔄 Currency converter" if language == "en"
         else "🔄 Перевод валют"
@@ -13162,7 +13175,7 @@ def main_menu_keyboard(
                     callback_data="discipline",
                 ),
                 InlineKeyboardButton(
-                    text=t(language, "ai_advice"),
+                    text=ai_text,
                     callback_data="personal_advice",
                 ),
             ],
@@ -13178,7 +13191,7 @@ def main_menu_keyboard(
             ],
             [
                 InlineKeyboardButton(
-                    text=t(language, "investments"),
+                    text=investments_text,
                     callback_data="investments",
                 ),
                 InlineKeyboardButton(
