@@ -13132,12 +13132,20 @@ def main_menu_keyboard(
 
     premium_active = is_premium_active(telegram_id)
 
+    print(
+        "MENU DEBUG:",
+        "user_id =", telegram_id,
+        "premium_active =", premium_active,
+    )
+
     premium_mark = "" if premium_active else " (⭐)"
 
     receipt_text = (
         ("🧾 Scan receipt" if language == "en" else "🧾 По чеку")
         + premium_mark
     )
+
+    print("RECEIPT BUTTON:", receipt_text)
 
     ai_text = t(language, "ai_advice") + premium_mark
     investments_text = t(language, "investments") + premium_mark
