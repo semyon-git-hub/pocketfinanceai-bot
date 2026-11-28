@@ -12907,6 +12907,8 @@ async def premium_secret_codes_handler(message: Message):
     connection = get_connection()
 
     try:
+        ensure_payment_tables(connection)
+
         cursor = connection.cursor()
 
         # Проверяем принятие документов и выбранный язык
@@ -24979,6 +24981,8 @@ def ensure_payment_tables(connection):
                 ON DELETE CASCADE
         )
     """)
+
+    connection.commit()
 
 # ============================================================
 # ДОБАВЛЕНИЕ МЕСЯЦЕВ К ДАТЕ
