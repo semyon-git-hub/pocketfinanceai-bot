@@ -15,12 +15,62 @@ from typing import Optional
 # DATABASE
 # ============================================================
 
-DATABASE_NAME = os.path.join(
-    os.path.dirname(
-        os.path.abspath(__file__)
-    ),
+PROJECT_DIR = os.path.dirname(
+    os.path.abspath(__file__)
+)
+
+DATA_DIR = os.path.join(
+    PROJECT_DIR,
+    "data",
+)
+
+os.makedirs(DATA_DIR, exist_ok=True)
+
+# Старая база в корне проекта
+OLD_DATABASE_NAME = os.path.join(
+    PROJECT_DIR,
     "finance.db",
 )
+
+# Новая база в постоянной папке Bothost
+DATABASE_NAME = os.path.join(
+    DATA_DIR,
+    "finance.db",
+)
+
+# Однократный перенос старой базы с сохранением данных
+if (
+    os.path.isfile(OLD_DATABASE_NAME)
+    and not os.path.isfile(DATABASE_NAME)
+):
+
+    source_connection = sqlite3.connect(
+        OLD_DATABASE_NAME,
+        timeout=30,
+    )
+
+    target_connection = sqlite3.connect(
+        DATABASE_NAME,
+        timeout=30,
+    )
+
+    try:
+        source_connection.backup(target_connection)
+
+        print(
+            "DATABASE MIGRATED:",
+            DATABASE_NAME,
+        )
+
+    except Exception:
+        if os.path.exists(DATABASE_NAME):
+            os.remove(DATABASE_NAME)
+
+        raise
+
+    finally:
+        target_connection.close()
+        source_connection.close()
 
 
 # ============================================================
