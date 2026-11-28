@@ -13147,9 +13147,13 @@ def main_menu_keyboard(
 
     print("RECEIPT BUTTON:", receipt_text)
 
-    ai_text = t(language, "ai_advice") + premium_mark
-    investments_text = t(language, "investments") + premium_mark
+    ai_text = (
+        "🤖 AI tips" if language == "en"
+        else "🤖 ИИ-советы"
+    ) + premium_mark
 
+    investments_text = t(language, "investments") + premium_mark
+    
     currency_converter_text = (
         "🔄 Currency converter" if language == "en"
         else "🔄 Перевод валют"
