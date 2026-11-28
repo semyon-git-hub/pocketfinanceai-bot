@@ -64,8 +64,8 @@ ADMIN_HOST = os.getenv(
 
 ADMIN_PORT = int(
     os.getenv(
-        "ADMIN_PORT",
-        "8000",
+        "PORT",
+        os.getenv("ADMIN_PORT", "8000"),
     )
 )
 
@@ -1632,14 +1632,18 @@ async def run_admin_server(
 
     app.state.bot = bot
 
+    print(
+        f"ADMIN SERVER: host={ADMIN_HOST}, port={ADMIN_PORT}"
+    )
+
     import uvicorn
 
     config = uvicorn.Config(
         app,
         host=ADMIN_HOST,
         port=ADMIN_PORT,
-        log_level="warning",
-        access_log=False,
+        log_level="info",
+        access_log=True,
     )
 
     server = uvicorn.Server(
