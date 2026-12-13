@@ -5993,7 +5993,7 @@ async def investment_main_menu_handler(
     language = get_language(user_id)
 
     await state.clear()
-    
+
     await callback.answer()
 
     await callback.message.edit_text(
@@ -7500,6 +7500,45 @@ async def investment_company_refresh_handler(
 
         raise
 
+async def delete_investment_search_message(
+    bot: Bot,
+    chat_id: int,
+    message_id: int | None,
+):
+    if message_id is None:
+        return
+
+    try:
+        await bot.delete_message(
+            chat_id=chat_id,
+            message_id=message_id,
+        )
+    except Exception as e:
+        print(
+            "INVESTMENT SEARCH DELETE:",
+            repr(e),
+        )
+
+
+def investment_search_navigation_keyboard(language: str):
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=t(language, "investment_back"),
+                    callback_data="investments",
+                ),
+                InlineKeyboardButton(
+                    text=(
+                        "🏠 В меню"
+                        if language == "ru"
+                        else "🏠 Main menu"
+                    ),
+                    callback_data="investment_main_menu",
+                ),
+            ],
+        ]
+    )
 
 # ============================================================
 # ПОИСК КОМПАНИИ
