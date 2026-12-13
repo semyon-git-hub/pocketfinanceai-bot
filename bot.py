@@ -7536,18 +7536,27 @@ async def investment_company_refresh_handler(
             )
         )
 
-    await callback.message.edit_text(
-        build_investment_company_text(
-            language,
-            company,
-            quote,
-        ),
-        reply_markup=investment_company_keyboard(
-            language,
-            region,
-            index,
-        ),
-    )
+    try:
+
+        await callback.message.edit_text(
+            build_investment_company_text(
+                language,
+                company,
+                quote,
+            ),
+            reply_markup=investment_company_keyboard(
+                language,
+                region,
+                index,
+            ),
+        )
+
+    except Exception as e:
+
+        if "message is not modified" in str(e).lower():
+            return
+
+        raise
 
 
 # ============================================================
