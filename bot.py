@@ -12961,7 +12961,7 @@ async def premium_secret_codes_handler(
     await state.clear()
 
     user_id = message.from_user.id
-    
+
     code = message.text.strip().upper()
 
     connection = get_connection()
@@ -26703,27 +26703,12 @@ def information_keyboard(
                     else "🌐 Сайт"
                 ),
                 url=(
-                    "https://pavelevsemyon.wixsite.com/"
+                    "https://semyon-git-hub.github.io/pocketfinanceai/"
                     "pocketfinanceai"
                 ),
             )
         ],
-        [
-            InlineKeyboardButton(
-                text="🏢 Optima Tech AI",
-                url="https://t.me/OptimaTechAI",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text=(
-                    "🌐 Optima Tech AI website"
-                    if language == "en"
-                    else "🌐 Сайт Optima Tech AI"
-                ),
-                url="https://pavelevsemyon.wixsite.com/optimatechai",
-            )
-        ],
+
         [
             InlineKeyboardButton(
                 text=(
