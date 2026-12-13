@@ -6010,24 +6010,53 @@ async def investment_main_menu_handler(
     state: FSMContext,
 ):
 
-    user_id = callback.from_user.id
+    data = await state.get_data()
 
-    language = get_language(user_id)
+    search_message_ids = {
+        data.get("investment_search_prompt_message_id"),
+        data.get("investment_search_result_message_id"),
+    }
+
+    is_search_message = (
+        callback.message.message_id in search_message_ids
+    )
 
     await state.clear()
 
+    user_id = callback.from_user.id
+    language = get_language(user_id)
+
     await callback.answer()
 
-    await callback.message.edit_text(
-        t(
-            language,
-            "main_menu",
-        ),
-        reply_markup=main_menu_keyboard(
-            language,
-            user_id,
-        ),
+    screen_text = t(
+        language,
+        "main_menu",
     )
+
+    screen_keyboard = main_menu_keyboard(
+        language,
+        user_id,
+    )
+
+    if is_search_message:
+
+        await delete_investment_search_message(
+            callback.message.bot,
+            callback.message.chat.id,
+            callback.message.message_id,
+        )
+
+        await callback.message.answer(
+            screen_text,
+            reply_markup=screen_keyboard,
+        )
+
+    else:
+
+        await callback.message.edit_text(
+            screen_text,
+            reply_markup=screen_keyboard,
+        )
 
 # ============================================================
 # ОПРЕДЕЛЕНИЕ ВОЛАТИЛЬНОСТИ
