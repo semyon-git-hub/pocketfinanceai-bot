@@ -12961,11 +12961,7 @@ async def premium_secret_codes_handler(
     await state.clear()
 
     user_id = message.from_user.id
-
-    # Администратор полностью исключён из действия кодов
-    if user_id == ADMIN_ID:
-        return
-
+    
     code = message.text.strip().upper()
 
     connection = get_connection()
@@ -13032,7 +13028,7 @@ async def premium_secret_codes_handler(
                 "PREMIUM CODE DEBUG:",
                 "user_id =", user_id,
                 "saved =", premium_saved,
-                
+
             )
 
             response = (
