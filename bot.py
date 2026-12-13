@@ -26092,7 +26092,12 @@ async def successful_payment_handler(message: Message):
 # ============================================================
 
 @dp.message(Command("paysupport"))
-async def payment_support_handler(message: Message):
+async def payment_support_handler(
+    message: Message,
+    state: FSMContext,
+):
+
+    await state.clear()
 
     user_id = message.from_user.id
     language = get_language(user_id)
