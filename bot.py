@@ -7540,7 +7540,7 @@ async def investment_search_handler(
                             if language == "ru"
                             else "🏠 Main menu"
                         ),
-                        callback_data="main_menu",
+                        callback_data="investment_main_menu",
                     ),
                 ],
             ]
@@ -7605,7 +7605,7 @@ async def investment_search_input(
                                 if language == "ru"
                                 else "🏠 Main menu"
                             ),
-                            callback_data="main_menu",
+                            callback_data="investment_main_menu",
                         ),
                     ],
                 ]
