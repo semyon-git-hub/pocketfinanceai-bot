@@ -58,6 +58,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 import socket
+import ssl
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command
@@ -6667,6 +6668,32 @@ async def get_moex_investment_quote(
 # ОБНОВЛЕНИЕ ВСЕХ РОССИЙСКИХ КОТИРОВОК ОДНИМ ЗАПРОСОМ
 # ============================================================
 
+def create_moex_ssl_context():
+    context = ssl.create_default_context()
+
+    certificate_files = [
+        "Russian_Trusted_Root_CA.cer",
+        "Russian_Trusted_Sub_CA.cer",
+        "Russian_Trusted_Sub_CA_2024.cer",
+    ]
+
+    certificate_dir = os.path.join(
+        BASE_DIR,
+        "certs",
+    )
+
+    for filename in certificate_files:
+        certificate_path = os.path.join(
+            certificate_dir,
+            filename,
+        )
+
+        context.load_verify_locations(
+            cafile=certificate_path
+        )
+
+    return context
+
 async def update_all_russian_quotes():
 
     url = (
@@ -6680,8 +6707,15 @@ async def update_all_russian_quotes():
             total=20
         )
 
+        ssl_context = create_moex_ssl_context()
+
+        connector = aiohttp.TCPConnector(
+            ssl=ssl_context
+        )
+
         async with aiohttp.ClientSession(
-            timeout=timeout
+            timeout=timeout,
+            connector=connector,
         ) as session:
 
             async with session.get(
@@ -12693,6 +12727,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 import socket
+import ssl
 
 from dotenv import load_dotenv
 
