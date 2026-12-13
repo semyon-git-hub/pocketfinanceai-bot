@@ -13032,7 +13032,7 @@ async def premium_secret_codes_handler(
                 "PREMIUM CODE DEBUG:",
                 "user_id =", user_id,
                 "saved =", premium_saved,
-                "database =", DATABASE_NAME,
+                
             )
 
             response = (
