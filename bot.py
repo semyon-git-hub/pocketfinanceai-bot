@@ -12946,6 +12946,7 @@ SECRET_PREMIUM_CODE = os.getenv(
 SECRET_REMOVE_PREMIUM_CODE = os.getenv(
     "SECRET_REMOVE_PREMIUM_CODE", ""
 ).strip().upper()
+
 ADMIN_ID = 6860467092
 
 
