@@ -4055,10 +4055,9 @@ async def get_investment_quote(
     # БИРЖА
     # --------------------------------------------------------
 
-    mic_code = company.get("mic_code")
-
-    if currency == "RUB" and not mic_code:
-        mic_code = "MISX"
+    mic_code = company.get("mic_code") or (
+        "MISX" if currency == "RUB" else None
+    )
 
     # --------------------------------------------------------
     # КЛЮЧ КЭША
