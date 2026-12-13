@@ -7554,6 +7554,10 @@ async def investment_company_refresh_handler(
     except Exception as e:
 
         if "message is not modified" in str(e).lower():
+            print(
+                "INVESTMENT REFRESH: "
+                "карточка не изменилась"
+            )
             return
 
         raise
