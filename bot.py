@@ -7596,55 +7596,70 @@ async def investment_search_input(
         message.text or ""
     ).strip()
 
-    if not query:
+    # Получаем ID предыдущих сообщений поиска
+    data = await state.get_data()
 
-        await message.answer(
-            t(
-                language,
-                "investment_not_found",
-            )
-        )
-
-        return
-
-    result = find_investment_company(
-        query
+    prompt_message_id = data.get(
+        "investment_search_prompt_message_id"
     )
 
+    result_message_id = data.get(
+        "investment_search_result_message_id"
+    )
+
+    # Удаляем сообщение пользователя
+    await delete_investment_search_message(
+        message.bot,
+        message.chat.id,
+        message.message_id,
+    )
+
+    # Удаляем приглашение и предыдущую ошибку
+    for old_message_id in {
+        prompt_message_id,
+        result_message_id,
+    }:
+
+        if old_message_id is not None:
+
+            await delete_investment_search_message(
+                message.bot,
+                message.chat.id,
+                old_message_id,
+            )
+
+    await state.update_data(
+        investment_search_prompt_message_id=None,
+        investment_search_result_message_id=None,
+    )
+
+    # Ищем компанию
+    result = (
+        find_investment_company(query)
+        if query
+        else None
+    )
+
+    # Компания не найдена
     if result is None:
 
-        await state.clear()
-
-        await message.answer(
+        error_message = await message.answer(
             t(
                 language,
                 "investment_not_found",
             ),
-            reply_markup=InlineKeyboardMarkup(
-                inline_keyboard=[
-                    [
-                        InlineKeyboardButton(
-                            text=t(
-                                language,
-                                "investment_back",
-                            ),
-                            callback_data="investments",
-                        ),
-                        InlineKeyboardButton(
-                            text=(
-                                "🏠 В меню"
-                                if language == "ru"
-                                else "🏠 Main menu"
-                            ),
-                            callback_data="investment_main_menu",
-                        ),
-                    ],
-                ]
+            reply_markup=investment_search_navigation_keyboard(
+                language
             ),
+        )
+
+        await state.update_data(
+            investment_search_result_message_id=error_message.message_id
         )
 
         return
 
+    # Компания найдена
     region, index, company = result
 
     await state.clear()
