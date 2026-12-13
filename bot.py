@@ -7552,17 +7552,18 @@ async def investment_search_handler(
     state: FSMContext,
 ):
 
-    print(
-        "INVESTMENT SEARCH CLICK:",
-        callback.from_user.id,
-        callback.data,
-    )
-
     user_id = callback.from_user.id
     language = get_language(user_id)
 
+    await state.clear()
+
     await state.set_state(
         FinanceStates.investment_search
+    )
+
+    await state.update_data(
+        investment_search_prompt_message_id=callback.message.message_id,
+        investment_search_result_message_id=None,
     )
 
     await callback.answer()
@@ -7572,27 +7573,10 @@ async def investment_search_handler(
             language,
             "investment_search_prompt",
         ),
-        reply_markup=InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text="⬅️ Назад",
-                        callback_data="investments",
-                    ),
-                    InlineKeyboardButton(
-                        text=(
-                            "🏠 В меню"
-                            if language == "ru"
-                            else "🏠 Main menu"
-                        ),
-                        callback_data="investment_main_menu",
-                    ),
-                ],
-            ]
+        reply_markup=investment_search_navigation_keyboard(
+            language
         ),
     )
-
-
 # ============================================================
 # ОБРАБОТКА ПОИСКА КОМПАНИИ
 # ============================================================
