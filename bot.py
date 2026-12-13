@@ -21,6 +21,8 @@ from PIL import Image
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from io import BytesIO
 
+from aiogram.exceptions import TelegramBadRequest
+
 from dotenv import load_dotenv
 
 ENV_FILE = os.path.join(
