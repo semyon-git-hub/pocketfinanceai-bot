@@ -12945,15 +12945,7 @@ ADMIN_ID = 6860467092
 
 
 @dp.message(
-    F.text.func(
-        lambda text: (
-            isinstance(text, str)
-            and text.strip().upper() in {
-                SECRET_PREMIUM_CODE,
-                SECRET_REMOVE_PREMIUM_CODE,
-            }
-        )
-    )
+    F.text.func(is_premium_secret_code)
 )
 async def premium_secret_codes_handler(message: Message):
 
