@@ -12939,8 +12939,13 @@ async def start_handler(
 # СЕКРЕТНЫЕ PREMIUM-КОДЫ
 # ============================================================
 
-SECRET_PREMIUM_CODE = "QX9-M4TZ-7KLP"
-SECRET_REMOVE_PREMIUM_CODE = "R8VN-2XQF-6LPA"
+SECRET_PREMIUM_CODE = os.getenv(
+    "SECRET_PREMIUM_CODE", ""
+).strip().upper()
+
+SECRET_REMOVE_PREMIUM_CODE = os.getenv(
+    "SECRET_REMOVE_PREMIUM_CODE", ""
+).strip().upper()
 ADMIN_ID = 6860467092
 
 
