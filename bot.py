@@ -5785,6 +5785,8 @@ async def investments_handler(
     user_id = callback.from_user.id
     language = get_language(user_id)
 
+    await state.clear()
+
     if not is_premium_active(user_id):
         await callback.answer()
         await callback.message.edit_text(
@@ -5983,12 +5985,15 @@ def investment_company_keyboard(
 )
 async def investment_main_menu_handler(
     callback: CallbackQuery,
+    state: FSMContext,
 ):
 
     user_id = callback.from_user.id
 
     language = get_language(user_id)
 
+    await state.clear()
+    
     await callback.answer()
 
     await callback.message.edit_text(
@@ -7584,6 +7589,8 @@ async def investment_search_input(
     )
 
     if result is None:
+
+        await state.clear()
 
         await message.answer(
             t(
