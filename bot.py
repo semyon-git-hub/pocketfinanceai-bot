@@ -7632,8 +7632,24 @@ async def investment_search_handler(
 # ОБРАБОТКА ПОИСКА КОМПАНИИ
 # ============================================================
 
+def is_premium_secret_code(text):
+    if not isinstance(text, str):
+        return False
+
+    entered_code = text.strip().upper()
+
+    codes = {
+        SECRET_PREMIUM_CODE,
+        SECRET_REMOVE_PREMIUM_CODE,
+    }
+
+    return bool(entered_code) and entered_code in codes
+
 @dp.message(
-    FinanceStates.investment_search
+    FinanceStates.investment_search,
+    F.text,
+    ~F.text.startswith("/"),
+    ~F.text.func(is_premium_secret_code),
 )
 async def investment_search_input(
     message: Message,
