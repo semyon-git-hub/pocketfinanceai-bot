@@ -5779,6 +5779,7 @@ def find_investment_company(
 )
 async def investments_handler(
     callback: CallbackQuery,
+    state: FSMContext,
 ):
 
     user_id = callback.from_user.id
