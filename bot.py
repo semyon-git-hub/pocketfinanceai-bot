@@ -26704,7 +26704,6 @@ def information_keyboard(
                 ),
                 url=(
                     "https://semyon-git-hub.github.io/pocketfinanceai/"
-                    "pocketfinanceai"
                 ),
             )
         ],
