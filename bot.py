@@ -5782,36 +5782,58 @@ async def investments_handler(
     state: FSMContext,
 ):
 
-    user_id = callback.from_user.id
-    language = get_language(user_id)
+    data = await state.get_data()
+
+    search_message_ids = {
+        data.get("investment_search_prompt_message_id"),
+        data.get("investment_search_result_message_id"),
+    }
+
+    is_search_message = (
+        callback.message.message_id in search_message_ids
+    )
 
     await state.clear()
 
-    if not is_premium_active(user_id):
-        await callback.answer()
-        await callback.message.edit_text(
-            premium_required_text(language),
-            reply_markup=premium_required_keyboard(language),
-        )
-        return
+    user_id = callback.from_user.id
+    language = get_language(user_id)
 
     await callback.answer()
 
-    await callback.message.edit_text(
-        t(
-            language,
-            "investments",
-        )
-        + "\n\n"
-        + t(
-            language,
-            "investments_description",
-        ),
-        reply_markup=investments_keyboard(
-            language
-        ),
-    )
+    if not is_premium_active(user_id):
 
+        screen_text = premium_required_text(language)
+        screen_keyboard = premium_required_keyboard(language)
+
+    else:
+
+        screen_text = (
+            t(language, "investments")
+            + "\n\n"
+            + t(language, "investments_description")
+        )
+
+        screen_keyboard = investments_keyboard(language)
+
+    if is_search_message:
+
+        await delete_investment_search_message(
+            callback.message.bot,
+            callback.message.chat.id,
+            callback.message.message_id,
+        )
+
+        await callback.message.answer(
+            screen_text,
+            reply_markup=screen_keyboard,
+        )
+
+    else:
+
+        await callback.message.edit_text(
+            screen_text,
+            reply_markup=screen_keyboard,
+        )
 
 # ============================================================
 # ОБЩИЕ НАЗВАНИЯ РЕГИОНОВ
