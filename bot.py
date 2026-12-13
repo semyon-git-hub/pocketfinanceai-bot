@@ -19927,9 +19927,45 @@ async def discipline_callback(
 
         try:
 
-            created = datetime.fromisoformat(
-                str(created_at)
-            )
+            raw_created = str(created_at).strip()
+
+            try:
+                created = datetime.fromisoformat(
+                    raw_created
+                )
+
+            except ValueError:
+
+                created = None
+
+                date_formats = [
+                    "%d.%m.%YT%H:%M:%S",
+                    "%d.%m.%YT%H:%M",
+                    "%d.%m.%Y %H:%M:%S",
+                    "%d.%m.%Y %H:%M",
+                    "%Y-%m-%d %H:%M:%S",
+                    "%d/%m/%Y %H:%M:%S",
+                    "%d/%m/%Y %H:%M",
+                ]
+
+                for date_format in date_formats:
+
+                    try:
+                        created = datetime.strptime(
+                            raw_created,
+                            date_format,
+                        )
+                        break
+
+                    except ValueError:
+                        continue
+
+                if created is None:
+                    print(
+                        "DISCIPLINE DATE ERROR:",
+                        repr(raw_created),
+                    )
+                    continue
 
             if created.tzinfo is not None:
 
