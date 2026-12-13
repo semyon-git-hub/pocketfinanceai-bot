@@ -12952,6 +12952,8 @@ async def premium_secret_codes_handler(
     state: FSMContext,
 ):
 
+    await state.clear()
+
     user_id = message.from_user.id
 
     # Администратор полностью исключён из действия кодов
