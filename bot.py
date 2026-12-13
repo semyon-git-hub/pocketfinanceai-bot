@@ -12947,7 +12947,10 @@ ADMIN_ID = 6860467092
 @dp.message(
     F.text.func(is_premium_secret_code)
 )
-async def premium_secret_codes_handler(message: Message):
+async def premium_secret_codes_handler(
+    message: Message,
+    state: FSMContext,
+):
 
     user_id = message.from_user.id
 
