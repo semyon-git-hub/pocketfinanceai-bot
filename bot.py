@@ -4053,12 +4053,9 @@ async def get_investment_quote(
     # БИРЖА
     # --------------------------------------------------------
 
-    exchange = (
-        company.get("exchange")
-        or "MOEX"
-        if currency == "RUB"
-        else None
-    )
+    mic_code = company.get("mic_code")
+    if currency == "RUB" and not mic_code:
+    mic_code = "MISX"
 
     # --------------------------------------------------------
     # КЛЮЧ КЭША
@@ -4110,9 +4107,8 @@ async def get_investment_quote(
         "apikey": TWELVE_DATA_API_KEY,
     }
 
-    if currency == "RUB" and exchange:
-
-        params["exchange"] = exchange
+    if currency == "RUB" and mic_code:
+        params["mic_code"] = mic_code
 
     # --------------------------------------------------------
     # ЗАПРОС
