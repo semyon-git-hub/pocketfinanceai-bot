@@ -3374,9 +3374,6 @@ TEXTS = {
         "investment_usa":
             "🇺🇸 США",
 
-        "investment_europe":
-            "🇪🇺 Европа",
-
         "investment_russia":
             "🇷🇺 Россия",
  
@@ -3599,9 +3596,6 @@ TEXTS = {
 
         "investment_usa":
             "🇺🇸 USA",
-
-        "investment_europe":
-            "🇪🇺 Europe",
 
         "investment_russia":
             "🇷🇺 Russia",
@@ -4110,7 +4104,7 @@ async def get_investment_quote(
         "apikey": TWELVE_DATA_API_KEY,
     }
 
-    if currency == "RUB" and mic_code:
+    if mic_code:
         params["mic_code"] = mic_code
 
     # --------------------------------------------------------
@@ -5374,40 +5368,7 @@ INVESTMENT_COMPANIES = {
             "symbol": "EBAY",
             "currency": "USD",
         },
-    ],
 
-    # --------------------------------------------------------
-    # 🇪🇺 ЕВРОПА
-    # --------------------------------------------------------
-
-    "europe": [
-        {
-            "name_ru": "Adidas",
-            "name_en": "Adidas",
-            "ticker": "ADS",
-            "description_ru": "Немецкая компания спортивной одежды, обуви и экипировки.",
-            "description_en": "German sportswear and sporting goods company.",
-            "symbol": "ADS.DE",
-            "currency": "EUR",
-        },
-        {
-            "name_ru": "LVMH",
-            "name_en": "LVMH",
-            "ticker": "MC",
-            "description_ru": "Французская группа компаний, работающая в сфере предметов роскоши, моды, косметики и напитков.",
-            "description_en": "French luxury goods group operating across fashion, cosmetics, beverages and other premium products.",
-            "symbol": "MC.PA",
-            "currency": "EUR",
-        },
-        {
-            "name_ru": "Airbus",
-            "name_en": "Airbus",
-            "ticker": "AIR",
-            "description_ru": "Европейская аэрокосмическая компания, один из крупнейших мировых производителей гражданских самолётов.",
-            "description_en": "European aerospace company and one of the world's major civil aircraft manufacturers.",
-            "symbol": "AIR.PA",
-            "currency": "EUR",
-        },
         {
             "name_ru": "Spotify",
             "name_en": "Spotify",
@@ -5417,62 +5378,7 @@ INVESTMENT_COMPANIES = {
             "symbol": "SPOT",
             "currency": "USD",
         },
-        {
-            "name_ru": "Mercedes-Benz",
-            "name_en": "Mercedes-Benz",
-            "ticker": "MBG",
-            "description_ru": "Немецкий производитель автомобилей премиум-класса.",
-            "description_en": "German premium automobile manufacturer.",
-            "symbol": "MBG.DE",
-            "currency": "EUR",
-        },
-        {
-            "name_ru": "BMW",
-            "name_en": "BMW",
-            "ticker": "BMW",
-            "description_ru": "Немецкий производитель автомобилей и мотоциклов.",
-            "description_en": "German manufacturer of automobiles and motorcycles.",
-            "symbol": "BMW.DE",
-            "currency": "EUR",
-        },
-        {
-            "name_ru": "Volkswagen",
-            "name_en": "Volkswagen",
-            "ticker": "VOW3",
-            "description_ru": "Немецкая автомобильная группа, объединяющая несколько известных автомобильных брендов.",
-            "description_en": "German automotive group owning several major automobile brands.",
-            "symbol": "VOW3.DE",
-            "currency": "EUR",
-        },
-        {
-            "name_ru": "Ferrari",
-            "name_en": "Ferrari",
-            "ticker": "RACE",
-            "description_ru": "Итальянский производитель спортивных и люксовых автомобилей.",
-            "description_en": "Italian manufacturer of luxury and high-performance sports cars.",
-            "symbol": "RACE",
-            "currency": "USD",
-        },
-        {
-            "name_ru": "Shell",
-            "name_en": "Shell",
-            "ticker": "SHEL",
-            "description_ru": "Международная энергетическая компания с британскими корнями.",
-            "description_en": "International energy company with British roots.",
-            "symbol": "SHEL",
-            "currency": "USD",
-        },
-        {
-            "name_ru": "Unilever",
-            "name_en": "Unilever",
-            "ticker": "ULVR",
-            "description_ru": "Международная компания потребительских товаров, работающая с продуктами питания, товарами для дома и личного ухода.",
-            "description_en": "Global consumer goods company operating across food, home care and personal care.",
-            "symbol": "ULVR.L",
-            "currency": "GBP",
-        },
     ],
-
     # --------------------------------------------------------
     # 🇷🇺 РОССИЯ
     # --------------------------------------------------------
@@ -5687,15 +5593,7 @@ def investments_keyboard(
                     callback_data="investment_region_usa",
                 ),
             ],
-            [
-                InlineKeyboardButton(
-                    text=t(
-                        language,
-                        "investment_europe",
-                    ),
-                    callback_data="investment_region_europe",
-                ),
-            ],
+
             [
                 InlineKeyboardButton(
                     text=t(
@@ -5924,13 +5822,13 @@ def investment_region_title(
     titles = {
         "ru": {
             "usa": "🇺🇸 США",
-            "europe": "🇪🇺 Европа",
+
             "russia": "🇷🇺 Россия",
             "other": "🌎 Другие",
         },
         "en": {
             "usa": "🇺🇸 USA",
-            "europe": "🇪🇺 Europe",
+            
             "russia": "🇷🇺 Russia",
             "other": "🌎 Other",
         },
