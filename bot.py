@@ -5828,7 +5828,7 @@ def investment_region_title(
         },
         "en": {
             "usa": "🇺🇸 USA",
-            
+
             "russia": "🇷🇺 Russia",
             "other": "🌎 Other",
         },
@@ -7506,6 +7506,12 @@ async def investment_search_handler(
     callback: CallbackQuery,
     state: FSMContext,
 ):
+
+    print(
+        "INVESTMENT SEARCH CLICK:",
+        callback.from_user.id,
+        callback.data,
+    )
 
     user_id = callback.from_user.id
     language = get_language(user_id)
