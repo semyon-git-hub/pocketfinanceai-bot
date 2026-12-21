@@ -23224,89 +23224,74 @@ async def reminder_time_custom_callback(
 )
 async def reminder_list_callback(
     callback: CallbackQuery,
+    state: FSMContext,
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
+    await state.clear()
 
     try:
 
-        reminders = get_reminders(
-            user_id
-        )
+        reminders = get_reminders(user_id)
 
         if reminders is None:
             reminders = []
 
-        reminders = list(
-            reminders
-        )
+        reminders = list(reminders)
 
     except Exception as e:
 
-        print(
-            "Reminder list error:",
-            e,
+        print("Reminder list error:", repr(e))
+
+        await callback.answer()
+
+        text = (
+            "Could not load reminders."
+            if language == "en"
+            else "Не удалось загрузить напоминания."
         )
 
-        reminders = []
+        await show_reminder_prompt(
+            callback,
+            state,
+            text,
+            reminders_keyboard(language),
+        )
+
+        return
 
     if language == "en":
 
-        if reminders:
-
-            text = (
-                "📋 My reminders\n\n"
-                "Select a reminder to manage it."
-            )
-
-        else:
-
-            text = (
-                "📋 My reminders\n\n"
-                "You don't have any reminders yet."
-            )
+        text = (
+            "📋 My reminders\n\n"
+            "Select a reminder to manage it."
+            if reminders
+            else
+            "📋 My reminders\n\n"
+            "You don't have any reminders yet."
+        )
 
     else:
 
-        if reminders:
-
-            text = (
-                "📋 Мои напоминания\n\n"
-                "Выберите напоминание для управления."
-            )
-
-        else:
-
-            text = (
-                "📋 Мои напоминания\n\n"
-                "У вас пока нет напоминаний."
-            )
+        text = (
+            "📋 Мои напоминания\n\n"
+            "Выберите напоминание для управления."
+            if reminders
+            else
+            "📋 Мои напоминания\n\n"
+            "У вас пока нет напоминаний."
+        )
 
     await callback.answer()
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_list_keyboard(
-                language,
-                reminders,
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_list_keyboard(
-                language,
-                reminders,
-            ),
-        )
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_list_keyboard(language, reminders),
+    )
 
 
 # ============================================================
