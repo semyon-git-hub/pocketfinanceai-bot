@@ -23468,47 +23468,45 @@ async def reminder_change_time_callback(
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
+    await state.clear()
 
     try:
 
         reminder_id = int(
-            callback.data.split(
-                ":",
-                1,
-            )[1]
+            callback.data.split(":", 1)[1]
         )
 
-    except (
-        ValueError,
-        IndexError,
-    ):
+    except (ValueError, IndexError):
 
-        await callback.answer(
-            "Invalid reminder.",
-            show_alert=True,
+        await callback.answer()
+
+        text = (
+            "Invalid reminder."
+            if language == "en"
+            else "Некорректное напоминание."
+        )
+
+        await show_reminder_prompt(
+            callback,
+            state,
+            text,
+            reminders_keyboard(language),
         )
 
         return
 
-    reminder = None
-
     try:
 
-        reminders = get_reminders(
-            user_id
-        )
+        reminders = get_reminders(user_id)
+
+        reminder = None
 
         for item in reminders or []:
 
             if str(
-                transaction_value(
-                    item,
-                    "id",
-                )
+                transaction_value(item, "id")
             ) == str(reminder_id):
 
                 reminder = item
@@ -23516,20 +23514,40 @@ async def reminder_change_time_callback(
 
     except Exception as e:
 
-        print(
-            "Reminder lookup error:",
-            e,
+        print("Reminder lookup error:", repr(e))
+
+        await callback.answer()
+
+        text = (
+            "Could not load reminder."
+            if language == "en"
+            else "Не удалось загрузить напоминание."
         )
+
+        await show_reminder_prompt(
+            callback,
+            state,
+            text,
+            reminders_keyboard(language),
+        )
+
+        return
 
     if reminder is None:
 
-        await callback.answer(
-            (
-                "Reminder not found."
-                if language == "en"
-                else "Напоминание не найдено."
-            ),
-            show_alert=True,
+        await callback.answer()
+
+        text = (
+            "Reminder not found."
+            if language == "en"
+            else "Напоминание не найдено."
+        )
+
+        await show_reminder_prompt(
+            callback,
+            state,
+            text,
+            reminders_keyboard(language),
         )
 
         return
@@ -23567,24 +23585,12 @@ async def reminder_change_time_callback(
             "Например: 09:30 или 23:45."
         )
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_cancel_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_cancel_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_cancel_keyboard(language),
+    )
 
 # ============================================================
 # СОХРАНЕНИЕ НОВОГО ВРЕМЕНИ
