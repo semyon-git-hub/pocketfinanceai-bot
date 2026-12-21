@@ -22717,9 +22717,7 @@ async def reminder_add_callback(
 
     user_id = callback.from_user.id
 
-    language = get_language(
-        user_id
-    )
+    language = get_language(user_id)
 
     await state.clear()
 
@@ -22743,24 +22741,12 @@ async def reminder_add_callback(
             "О чём напомнить?"
         )
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_type_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_type_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_type_keyboard(language),
+    )
 
 # ============================================================
 # ВЫБОР ТИПА НАПОМИНАНИЯ
