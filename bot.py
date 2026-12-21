@@ -22845,10 +22845,6 @@ async def reminder_type_callback(
         edit_reminder_id=None,
     )
 
-    await state.set_state(
-        FinanceStates.waiting_reminder_time
-    )
-
     await callback.answer()
 
     if language == "en":
@@ -22915,6 +22911,10 @@ async def reminder_timezone_new_callback(
     await state.update_data(
         timezone=timezone_name,
         edit_reminder_id=None,
+    )
+
+    await state.set_state(
+        FinanceStates.waiting_reminder_time
     )
 
     await callback.answer()
