@@ -23021,33 +23021,32 @@ async def reminder_time_callback(
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
+    time_value = callback.data.split(":", 1)[1]
 
-    time_value = callback.data.split(
-        ":",
-        1,
-    )[1]
+    await callback.answer()
 
     if not re.fullmatch(
         r"(?:[01]\d|2[0-3]):[0-5]\d",
         time_value,
     ):
 
-        await callback.answer(
-            "Invalid time.",
-            show_alert=True,
+        await show_reminder_prompt(
+            callback,
+            state,
+            (
+                "Invalid time."
+                if language == "en"
+                else "Некорректное время."
+            ),
+            reminder_time_keyboard(language),
         )
-
         return
 
     data = await state.get_data()
 
-    edit_reminder_id = data.get(
-        "edit_reminder_id"
-    )
+    edit_reminder_id = data.get("edit_reminder_id")
 
     if edit_reminder_id is not None:
 
@@ -23058,92 +23057,63 @@ async def reminder_time_callback(
             state,
         )
 
-        await callback.answer()
-
         if not text:
 
-            await callback.message.answer(
+            await show_reminder_prompt(
+                callback,
+                state,
                 (
                     "Could not update reminder."
                     if language == "en"
                     else "Не удалось изменить напоминание."
-                )
+                ),
+                reminder_cancel_keyboard(language),
             )
-
             return
 
-        try:
+    else:
 
-            await callback.message.edit_text(
-                text,
-                reply_markup=reminders_keyboard(
-                    language
+        if not data.get("timezone"):
+
+            await show_reminder_prompt(
+                callback,
+                state,
+                (
+                    "Choose a timezone first."
+                    if language == "en"
+                    else "Сначала выберите часовой пояс."
                 ),
+                reminder_timezone_new_keyboard(language),
             )
+            return
 
-        except Exception:
-
-            await callback.message.answer(
-                text,
-                reply_markup=reminders_keyboard(
-                    language
-                ),
-            )
-
-        return
-
-    if not data.get("timezone"):
-
-        await callback.answer(
-            (
-                "Choose a timezone first."
-                if language == "en"
-                else "Сначала выберите часовой пояс."
-            ),
-            show_alert=True,
+        text = await save_reminder_from_state(
+            user_id,
+            language,
+            time_value,
+            state,
         )
 
-        return
+        if not text:
 
-    text = await save_reminder_from_state(
-        user_id,
-        language,
-        time_value,
+            await show_reminder_prompt(
+                callback,
+                state,
+                (
+                    "Could not save reminder."
+                    if language == "en"
+                    else "Не удалось сохранить напоминание."
+                ),
+                reminder_cancel_keyboard(language),
+            )
+            return
+
+    await show_reminder_prompt(
+        callback,
         state,
+        text,
+        reminders_keyboard(language),
     )
-
-    await callback.answer()
-
-    if not text:
-
-        await callback.message.answer(
-            (
-                "Could not save reminder."
-                if language == "en"
-                else "Не удалось сохранить напоминание."
-            )
-        )
-
-        return
-
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
-        )
-
 
 # ============================================================
 # ПЕРЕХОД К РУЧНОМУ ВВОДУ ВРЕМЕНИ
