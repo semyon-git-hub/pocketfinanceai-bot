@@ -22635,6 +22635,25 @@ async def cleanup_reminder_input_messages(
 
     return True
 
+
+async def send_reminder_input_response(
+    message: Message,
+    state: FSMContext,
+    text: str,
+    reply_markup,
+):
+
+    sent_message = await message.answer(
+        text,
+        reply_markup=reply_markup,
+    )
+
+    await state.update_data(
+        reminder_prompt_message_id=sent_message.message_id
+    )
+
+    return sent_message
+
 # ============================================================
 # ОТМЕНА СОЗДАНИЯ / ИЗМЕНЕНИЯ
 # ============================================================
