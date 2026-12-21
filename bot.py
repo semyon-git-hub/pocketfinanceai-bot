@@ -23834,33 +23834,32 @@ async def reminder_timezone_edit_callback(
 )
 async def reminder_delete_callback(
     callback: CallbackQuery,
+    state: FSMContext,
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
+    await callback.answer()
 
     try:
 
         reminder_id = int(
-            callback.data.split(
-                ":",
-                1,
-            )[1]
+            callback.data.split(":", 1)[1]
         )
 
-    except (
-        ValueError,
-        IndexError,
-    ):
+    except (ValueError, IndexError):
 
-        await callback.answer(
-            "Invalid reminder.",
-            show_alert=True,
+        await show_reminder_prompt(
+            callback,
+            state,
+            (
+                "Invalid reminder."
+                if language == "en"
+                else "Некорректное напоминание."
+            ),
+            reminders_keyboard(language),
         )
-
         return
 
     try:
@@ -23870,69 +23869,43 @@ async def reminder_delete_callback(
             user_id,
         )
 
-        if not deleted:
-
-            await callback.answer(
-                (
-                    "Reminder not found."
-                    if language == "en"
-                    else "Напоминание не найдено."
-                ),
-                show_alert=True,
-            )
-
-            return
-
     except Exception as e:
 
         print(
             "Reminder delete error:",
-            e,
+            repr(e),
         )
 
-        await callback.answer(
+        deleted = False
+
+    if not deleted:
+
+        await show_reminder_prompt(
+            callback,
+            state,
             (
                 "Could not delete reminder."
                 if language == "en"
                 else "Не удалось удалить напоминание."
             ),
-            show_alert=True,
+            reminders_keyboard(language),
         )
-
         return
-
-    await callback.answer()
 
     if language == "en":
 
-        text = (
-            "✅ Reminder deleted."
-        )
+        text = "✅ Reminder deleted."
 
     else:
 
-        text = (
-            "✅ Напоминание удалено."
-        )
+        text = "✅ Напоминание удалено."
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminders_keyboard(language),
+    )
 
 # ============================================================
 # ЕДИНСТВЕННЫЙ ТЕКСТОВОЙ ВВОД ВРЕМЕНИ
