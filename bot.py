@@ -22888,81 +22888,38 @@ async def reminder_change_timezone_callback(
 ):
 
     user_id = callback.from_user.id
-
-    language = get_language(
-        user_id
-    )
+    language = get_language(user_id)
 
     data = await state.get_data()
 
-    if data.get("edit_reminder_id") is not None:
-
-        await callback.answer()
-
-        if language == "en":
-
-            text = (
-                "🌍 Choose the new timezone"
-            )
-
-        else:
-
-            text = (
-                "🌍 Выберите новый часовой пояс"
-            )
-
-        try:
-
-            await callback.message.edit_text(
-                text,
-                reply_markup=reminder_timezone_edit_keyboard(
-                    language
-                ),
-            )
-
-        except Exception:
-
-            await callback.message.answer(
-                text,
-                reply_markup=reminder_timezone_edit_keyboard(
-                    language
-                ),
-            )
-
-        return
-
     await callback.answer()
 
-    if language == "en":
+    if data.get("edit_reminder_id") is not None:
 
         text = (
-            "🌍 Choose a timezone"
+            "🌍 Choose the new timezone"
+            if language == "en"
+            else "🌍 Выберите новый часовой пояс"
         )
+
+        keyboard = reminder_timezone_edit_keyboard(language)
 
     else:
 
         text = (
-            "🌍 Выберите часовой пояс"
+            "🌍 Choose a timezone"
+            if language == "en"
+            else "🌍 Выберите часовой пояс"
         )
 
-    try:
+        keyboard = reminder_timezone_new_keyboard(language)
 
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_timezone_new_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_timezone_new_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        keyboard,
+    )
 
 # ============================================================
 # СОХРАНЕНИЕ ВЫБРАННОГО ВРЕМЕНИ
