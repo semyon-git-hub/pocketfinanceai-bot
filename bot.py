@@ -22648,10 +22648,25 @@ async def reminder_cancel_callback(
 
     await callback.answer()
 
+    # Удаляем старое сообщение
+    try:
+
+        await callback.message.delete()
+
+    except Exception as error:
+
+        print(
+            "REMINDER CANCEL DELETE ERROR:",
+            repr(error),
+        )
+
+        return
+
+    # Отправляем новый экран напоминаний
     await render_reminders(
         callback.message,
         user_id,
-        edit=True,
+        edit=False,
     )
 
 
