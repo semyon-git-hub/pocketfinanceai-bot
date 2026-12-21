@@ -22558,28 +22558,32 @@ async def show_reminder_prompt(
     reply_markup,
 ):
 
+    # Удаляем предыдущее сообщение бота
     try:
 
-        await callback.message.edit_text(
-            text,
-            reply_markup=reply_markup,
+        await callback.message.delete()
+
+    except Exception as error:
+
+        print(
+            "REMINDER OLD MESSAGE DELETE ERROR:",
+            repr(error),
         )
 
-        prompt_message_id = callback.message.message_id
+        return None
 
-    except Exception:
-
-        sent_message = await callback.message.answer(
-            text,
-            reply_markup=reply_markup,
-        )
-
-        prompt_message_id = sent_message.message_id
-
-    await state.update_data(
-        reminder_prompt_message_id=prompt_message_id
+    # Отправляем новое сообщение только после удаления старого
+    sent_message = await callback.message.answer(
+        text,
+        reply_markup=reply_markup,
     )
 
+    # Сохраняем ID нового сообщения
+    await state.update_data(
+        reminder_prompt_message_id=sent_message.message_id
+    )
+
+    return sent_message
 
 async def cleanup_reminder_input_messages(
     message: Message,
