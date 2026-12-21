@@ -22695,6 +22695,49 @@ async def reminder_cancel_callback(
 
 
 # ============================================================
+# ВОЗВРАТ В ГЛАВНОЕ МЕНЮ
+# ============================================================
+
+@dp.callback_query(
+    F.data == "reminder_back_to_menu"
+)
+async def reminder_back_to_menu_callback(
+    callback: CallbackQuery,
+    state: FSMContext,
+):
+
+    user_id = callback.from_user.id
+    language = get_language(user_id)
+
+    await state.clear()
+    await callback.answer()
+
+    # Сначала удаляем экран напоминаний
+    try:
+
+        await callback.message.delete()
+
+    except Exception as error:
+
+        print(
+            "REMINDER MENU DELETE ERROR:",
+            repr(error),
+        )
+
+        return
+
+    # После удаления открываем главное меню
+    await callback.message.answer(
+        "🏠 Главное меню"
+        if language == "ru"
+        else "🏠 Main menu",
+        reply_markup=main_menu_keyboard(
+            language,
+            user_id,
+        ),
+    )
+
+# ============================================================
 # CALLBACK ГЛАВНОГО ЭКРАНА
 # ============================================================
 
