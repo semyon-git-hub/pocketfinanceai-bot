@@ -23707,53 +23707,60 @@ async def reminder_timezone_edit_callback(
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
+    timezone_name = callback.data.split(":", 1)[1]
 
-    timezone_name = callback.data.split(
-        ":",
-        1,
-    )[1]
+    await callback.answer()
 
     if timezone_name not in REMINDER_TIMEZONES:
 
-        await callback.answer(
-            "Invalid timezone.",
-            show_alert=True,
+        await show_reminder_prompt(
+            callback,
+            state,
+            (
+                "Invalid timezone."
+                if language == "en"
+                else "Некорректный часовой пояс."
+            ),
+            reminder_timezone_edit_keyboard(language),
         )
-
         return
 
     try:
 
-        ZoneInfo(
-            timezone_name
-        )
+        ZoneInfo(timezone_name)
 
     except Exception:
 
-        await callback.answer(
-            "Invalid timezone.",
-            show_alert=True,
+        await show_reminder_prompt(
+            callback,
+            state,
+            (
+                "Invalid timezone."
+                if language == "en"
+                else "Некорректный часовой пояс."
+            ),
+            reminder_timezone_edit_keyboard(language),
         )
-
         return
 
     data = await state.get_data()
 
-    reminder_id = data.get(
-        "edit_reminder_id"
-    )
+    reminder_id = data.get("edit_reminder_id")
 
     if reminder_id is None:
 
-        await callback.answer(
-            "Reminder not found.",
-            show_alert=True,
+        await show_reminder_prompt(
+            callback,
+            state,
+            (
+                "Reminder not found."
+                if language == "en"
+                else "Напоминание не найдено."
+            ),
+            reminders_keyboard(language),
         )
-
         return
 
     try:
@@ -23768,22 +23775,23 @@ async def reminder_timezone_edit_callback(
 
         print(
             "Reminder timezone update error:",
-            e,
+            repr(e),
         )
 
         updated = False
 
     if not updated:
 
-        await callback.answer(
+        await show_reminder_prompt(
+            callback,
+            state,
             (
                 "Could not update reminder."
                 if language == "en"
                 else "Не удалось изменить напоминание."
             ),
-            show_alert=True,
+            reminder_timezone_edit_keyboard(language),
         )
-
         return
 
     await state.clear()
@@ -23795,8 +23803,6 @@ async def reminder_timezone_edit_callback(
         language,
         timezone_name,
     )
-
-    await callback.answer()
 
     if language == "en":
 
@@ -23812,24 +23818,12 @@ async def reminder_timezone_edit_callback(
             f"Часовой пояс: {timezone_label}"
         )
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminders_keyboard(language),
+    )
 
 # ============================================================
 # УДАЛЕНИЕ НАПОМИНАНИЯ
