@@ -23692,30 +23692,20 @@ async def reminder_change_timezone_id_callback(
 ):
 
     user_id = callback.from_user.id
-
-    language = get_language(
-        user_id
-    )
+    language = get_language(user_id)
 
     try:
 
         reminder_id = int(
-            callback.data.split(
-                ":",
-                1,
-            )[1]
+            callback.data.split(":", 1)[1]
         )
 
-    except (
-        ValueError,
-        IndexError,
-    ):
+    except (ValueError, IndexError):
 
         await callback.answer(
             "Invalid reminder.",
             show_alert=True,
         )
-
         return
 
     await state.clear()
@@ -23723,40 +23713,23 @@ async def reminder_change_timezone_id_callback(
     await state.update_data(
         edit_reminder_id=reminder_id
     )
-    
-    
+
+    # ВАЖНО: состояние ожидания времени не включаем
+
     await callback.answer()
 
-    if language == "en":
+    text = (
+        "🌍 Choose the new timezone"
+        if language == "en"
+        else "🌍 Выберите новый часовой пояс"
+    )
 
-        text = (
-            "🌍 Choose the new timezone"
-        )
-
-    else:
-
-        text = (
-            "🌍 Выберите новый часовой пояс"
-        )
-
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_timezone_edit_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_timezone_edit_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_timezone_edit_keyboard(language),
+    )
 
 # ============================================================
 # СОХРАНЕНИЕ НОВОГО ЧАСОВОГО ПОЯСА
