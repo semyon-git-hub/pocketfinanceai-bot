@@ -22548,6 +22548,85 @@ async def render_reminders(
 
 
 # ============================================================
+# УПРАВЛЕНИЕ СООБЩЕНИЯМИ НАПОМИНАНИЙ
+# ============================================================
+
+async def show_reminder_prompt(
+    callback: CallbackQuery,
+    state: FSMContext,
+    text: str,
+    reply_markup,
+):
+
+    try:
+
+        await callback.message.edit_text(
+            text,
+            reply_markup=reply_markup,
+        )
+
+        prompt_message_id = callback.message.message_id
+
+    except Exception:
+
+        sent_message = await callback.message.answer(
+            text,
+            reply_markup=reply_markup,
+        )
+
+        prompt_message_id = sent_message.message_id
+
+    await state.update_data(
+        reminder_prompt_message_id=prompt_message_id
+    )
+
+
+async def cleanup_reminder_input_messages(
+    message: Message,
+    state: FSMContext,
+):
+
+    data = await state.get_data()
+
+    prompt_message_id = data.get(
+        "reminder_prompt_message_id"
+    )
+
+    # Удаляем предыдущее сообщение бота
+    if prompt_message_id:
+
+        try:
+
+            await message.bot.delete_message(
+                chat_id=message.chat.id,
+                message_id=prompt_message_id,
+            )
+
+        except Exception as error:
+
+            print(
+                "REMINDER BOT MESSAGE DELETE ERROR:",
+                repr(error),
+            )
+
+    # Удаляем сообщение пользователя
+    try:
+
+        await message.delete()
+
+    except Exception as error:
+
+        print(
+            "REMINDER USER MESSAGE DELETE ERROR:",
+            repr(error),
+        )
+
+    await state.update_data(
+        reminder_prompt_message_id=None
+    )
+
+
+# ============================================================
 # ОТМЕНА СОЗДАНИЯ / ИЗМЕНЕНИЯ
 # ============================================================
 
