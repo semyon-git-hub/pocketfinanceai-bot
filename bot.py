@@ -23158,10 +23158,7 @@ async def reminder_time_custom_callback(
 ):
 
     user_id = callback.from_user.id
-
-    language = get_language(
-        user_id
-    )
+    language = get_language(user_id)
 
     data = await state.get_data()
 
@@ -23178,7 +23175,6 @@ async def reminder_time_custom_callback(
             ),
             show_alert=True,
         )
-
         return
 
     await state.set_state(
@@ -23189,59 +23185,36 @@ async def reminder_time_custom_callback(
 
     if data.get("edit_reminder_id") is not None:
 
-        if language == "en":
-
-            text = (
-                "🕐 Enter the new time\n\n"
-                "Use HH:MM format.\n"
-                "For example: 09:30, 18:45 or 23:55."
-            )
-
-        else:
-
-            text = (
-                "🕐 Введите новое время\n\n"
-                "Используйте формат ЧЧ:ММ.\n"
-                "Например: 09:30, 18:45 или 23:55."
-            )
+        text = (
+            "🕐 Enter the new time\n\n"
+            "Use HH:MM format.\n"
+            "For example: 09:30, 18:45 or 23:55."
+            if language == "en"
+            else
+            "🕐 Введите новое время\n\n"
+            "Используйте формат ЧЧ:ММ.\n"
+            "Например: 09:30, 18:45 или 23:55."
+        )
 
     else:
 
-        if language == "en":
-
-            text = (
-                "🕐 Enter the reminder time\n\n"
-                "Use HH:MM format.\n"
-                "For example: 09:30, 18:45 or 23:55."
-            )
-
-        else:
-
-            text = (
-                "🕐 Введите время напоминания\n\n"
-                "Используйте формат ЧЧ:ММ.\n"
-                "Например: 09:30, 18:45 или 23:55."
-            )
-
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_cancel_keyboard(
-                language
-            ),
+        text = (
+            "🕐 Enter the reminder time\n\n"
+            "Use HH:MM format.\n"
+            "For example: 09:30, 18:45 or 23:55."
+            if language == "en"
+            else
+            "🕐 Введите время напоминания\n\n"
+            "Используйте формат ЧЧ:ММ.\n"
+            "Например: 09:30, 18:45 или 23:55."
         )
 
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_cancel_keyboard(
-                language
-            ),
-        )
-
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_cancel_keyboard(language),
+    )
 # ============================================================
 # СПИСОК НАПОМИНАНИЙ
 # ============================================================
