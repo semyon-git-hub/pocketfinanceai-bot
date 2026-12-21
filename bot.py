@@ -22761,15 +22761,9 @@ async def reminder_type_callback(
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
-
-    reminder_type = callback.data.split(
-        ":",
-        1,
-    )[1]
+    reminder_type = callback.data.split(":", 1)[1]
 
     if reminder_type not in REMINDER_TYPES:
 
@@ -22777,7 +22771,6 @@ async def reminder_type_callback(
             "Invalid reminder.",
             show_alert=True,
         )
-
         return
 
     await state.update_data(
@@ -22808,24 +22801,12 @@ async def reminder_type_callback(
             "часового пояса."
         )
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_timezone_new_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_timezone_new_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_timezone_new_keyboard(language),
+    )
 
 # ============================================================
 # ВЫБОР ЧАСОВОГО ПОЯСА ПРИ СОЗДАНИИ
