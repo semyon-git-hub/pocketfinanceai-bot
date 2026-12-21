@@ -22746,29 +22746,39 @@ async def reminder_back_to_menu_callback(
 )
 async def reminders_callback(
     callback: CallbackQuery,
+    state: FSMContext,
 ):
 
     user_id = callback.from_user.id
 
-    if not has_accepted_documents(
-        user_id
-    ):
+    if not has_accepted_documents(user_id):
 
         await callback.answer(
             "Use /start first.",
             show_alert=True,
         )
-
         return
 
+    await state.clear()
     await callback.answer()
+
+    try:
+
+        await callback.message.delete()
+
+    except Exception as error:
+
+        print(
+            "REMINDERS SCREEN DELETE ERROR:",
+            repr(error),
+        )
+        return
 
     await render_reminders(
         callback.message,
         user_id,
-        edit=True,
+        edit=False,
     )
-
 
 # ============================================================
 # ДОБАВЛЕНИЕ НАПОМИНАНИЯ
