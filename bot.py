@@ -22596,7 +22596,7 @@ async def cleanup_reminder_input_messages(
         "reminder_prompt_message_id"
     )
 
-    # Удаляем предыдущее сообщение бота
+    # Сначала удаляем сообщение бота
     if prompt_message_id:
 
         try:
@@ -22613,7 +22613,13 @@ async def cleanup_reminder_input_messages(
                 repr(error),
             )
 
-    # Удаляем сообщение пользователя
+            return False
+
+    await state.update_data(
+        reminder_prompt_message_id=None
+    )
+
+    # Затем удаляем сообщение пользователя
     try:
 
         await message.delete()
@@ -22625,10 +22631,9 @@ async def cleanup_reminder_input_messages(
             repr(error),
         )
 
-    await state.update_data(
-        reminder_prompt_message_id=None
-    )
+        return False
 
+    return True
 
 # ============================================================
 # ОТМЕНА СОЗДАНИЯ / ИЗМЕНЕНИЯ
