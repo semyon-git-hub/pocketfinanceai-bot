@@ -22821,15 +22821,9 @@ async def reminder_timezone_new_callback(
 ):
 
     user_id = callback.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
-    )
-
-    timezone_name = callback.data.split(
-        ":",
-        1,
-    )[1]
+    timezone_name = callback.data.split(":", 1)[1]
 
     if timezone_name not in REMINDER_TIMEZONES:
 
@@ -22837,14 +22831,11 @@ async def reminder_timezone_new_callback(
             "Invalid timezone.",
             show_alert=True,
         )
-
         return
 
     try:
 
-        ZoneInfo(
-            timezone_name
-        )
+        ZoneInfo(timezone_name)
 
     except Exception:
 
@@ -22852,7 +22843,6 @@ async def reminder_timezone_new_callback(
             "Invalid timezone.",
             show_alert=True,
         )
-
         return
 
     await state.update_data(
@@ -22878,24 +22868,12 @@ async def reminder_timezone_new_callback(
             "или ввести любое время в формате ЧЧ:ММ."
         )
 
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=reminder_time_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=reminder_time_keyboard(
-                language
-            ),
-        )
-
+    await show_reminder_prompt(
+        callback,
+        state,
+        text,
+        reminder_time_keyboard(language),
+    )
 
 # ============================================================
 # ИЗМЕНЕНИЕ ЧАСОВОГО ПОЯСА ПРИ СОЗДАНИИ
