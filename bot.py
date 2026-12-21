@@ -23944,29 +23944,38 @@ async def reminder_time_text(
 ):
 
     user_id = message.from_user.id
+    language = get_language(user_id)
 
-    language = get_language(
-        user_id
+    # Удаляем оба предыдущих сообщения
+    cleaned = await cleanup_reminder_input_messages(
+        message,
+        state,
     )
+
+    if not cleaned:
+        return
 
     time_value = (
         message.text or ""
     ).strip()
 
+    # Проверяем формат времени
     if not re.fullmatch(
         r"(?:[01]\d|2[0-3]):[0-5]\d",
         time_value,
     ):
 
-        await message.answer(
-            (
-                "Enter time in HH:MM format."
-                if language == "en"
-                else "Введите время в формате ЧЧ:ММ."
-            ),
-            reply_markup=reminder_cancel_keyboard(
-                language
-            ),
+        text = (
+            "Enter time in HH:MM format."
+            if language == "en"
+            else "Введите время в формате ЧЧ:ММ."
+        )
+
+        await send_reminder_input_response(
+            message,
+            state,
+            text,
+            reminder_cancel_keyboard(language),
         )
 
         return
@@ -23978,90 +23987,115 @@ async def reminder_time_text(
     )
 
     # --------------------------------------------------------
-    # ИЗМЕНЕНИЕ СУЩЕСТВУЮЩЕГО
+    # ИЗМЕНЕНИЕ СУЩЕСТВУЮЩЕГО НАПОМИНАНИЯ
     # --------------------------------------------------------
 
     if edit_reminder_id is not None:
 
-        text = await update_existing_reminder_time(
+        try:
+
+            text = await update_existing_reminder_time(
+                user_id,
+                language,
+                time_value,
+                state,
+            )
+
+        except Exception as error:
+
+            print(
+                "REMINDER TIME UPDATE ERROR:",
+                repr(error),
+            )
+
+            text = False
+
+        if not text:
+
+            await send_reminder_input_response(
+                message,
+                state,
+                (
+                    "Could not update reminder."
+                    if language == "en"
+                    else "Не удалось изменить напоминание."
+                ),
+                reminder_cancel_keyboard(language),
+            )
+
+            return
+
+        await send_reminder_input_response(
+            message,
+            state,
+            text,
+            reminders_keyboard(language),
+        )
+
+        return
+
+    # --------------------------------------------------------
+    # ПРОВЕРКА ЧАСОВОГО ПОЯСА
+    # --------------------------------------------------------
+
+    if not data.get("timezone"):
+
+        await send_reminder_input_response(
+            message,
+            state,
+            (
+                "Choose a timezone first."
+                if language == "en"
+                else "Сначала выберите часовой пояс."
+            ),
+            reminder_timezone_new_keyboard(language),
+        )
+
+        return
+
+    # --------------------------------------------------------
+    # СОЗДАНИЕ НОВОГО НАПОМИНАНИЯ
+    # --------------------------------------------------------
+
+    try:
+
+        text = await save_reminder_from_state(
             user_id,
             language,
             time_value,
             state,
         )
 
-        if not text:
+    except Exception as error:
 
-            await message.answer(
-                (
-                    "Could not update reminder."
-                    if language == "en"
-                    else "Не удалось изменить напоминание."
-                ),
-                reply_markup=reminder_cancel_keyboard(
-                    language
-                ),
-            )
-
-            return
-
-        await message.answer(
-            text,
-            reply_markup=reminders_keyboard(
-                language
-            ),
+        print(
+            "REMINDER SAVE ERROR:",
+            repr(error),
         )
 
-        return
-
-    # --------------------------------------------------------
-    # СОЗДАНИЕ НОВОГО
-    # --------------------------------------------------------
-
-    if not data.get("timezone"):
-
-        await message.answer(
-            (
-                "Choose a timezone first."
-                if language == "en"
-                else "Сначала выберите часовой пояс."
-            ),
-            reply_markup=reminder_timezone_new_keyboard(
-                language
-            ),
-        )
-
-        return
-
-    text = await save_reminder_from_state(
-        user_id,
-        language,
-        time_value,
-        state,
-    )
+        text = False
 
     if not text:
 
-        await message.answer(
+        await send_reminder_input_response(
+            message,
+            state,
             (
                 "Could not save reminder."
                 if language == "en"
                 else "Не удалось сохранить напоминание."
             ),
-            reply_markup=reminder_cancel_keyboard(
-                language
-            ),
+            reminder_cancel_keyboard(language),
         )
 
         return
 
-    await message.answer(
+    await send_reminder_input_response(
+        message,
+        state,
         text,
-        reply_markup=reminders_keyboard(
-            language
-        ),
+        reminders_keyboard(language),
     )
-
 
 # ============================================================
 # ПЛАНИРОВЩИК НАПОМИНАНИЙ
