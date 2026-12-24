@@ -228,7 +228,7 @@ INCOME_CATEGORIES_EN = {
 # ============================================================
 
 EXPENSE_CATEGORIES_RU = {
-    "food": "🍔 Продукты и еда",
+    "food": "🍔 Продукты и напитки",
     "restaurants": "🍽 Рестораны и кафе",
     "transport": "🚕 Транспорт",
     "housing": "🏠 Жильё",
@@ -261,7 +261,7 @@ EXPENSE_CATEGORIES_RU = {
 
 
 EXPENSE_CATEGORIES_EN = {
-    "food": "🍔 Food & groceries",
+    "food": "🍔 Food & Drinks",
     "restaurants": "🍽 Restaurants & cafes",
     "transport": "🚕 Transport",
     "housing": "🏠 Housing",
@@ -2274,6 +2274,7 @@ CATEGORY_KEYWORDS = {
         "курс",
         "курсы",
         "учебник",
+        "учебники",
         "образование",
         "экзамен",
         "экзамены",
@@ -2308,6 +2309,24 @@ CATEGORY_KEYWORDS = {
         "онлайн-школа",
         "олимпиада",
         "олимпиады",
+        "книга",
+        "книги",
+        "книжка",
+        "книжки",
+        "покупка книги",
+        "покупка книг",
+        "электронная книга",
+        "электронные книги",
+        "аудиокнига",
+        "аудиокниги",
+        "художественная литература",
+        "литература",
+        "учебное пособие",
+        "учебные пособия",
+        "рабочая тетрадь",
+        "рабочие тетради",
+        "энциклопедия",
+        "энциклопедии",
 
         # English
         "education",
@@ -2318,7 +2337,7 @@ CATEGORY_KEYWORDS = {
         "course",
         "courses",
         "textbook",
-        "education",
+        "textbooks",
         "exam",
         "exams",
         "lesson",
@@ -2342,6 +2361,18 @@ CATEGORY_KEYWORDS = {
         "skillbox",
         "stepik",
         "geekbrains",
+        "book",
+        "books",
+        "ebook",
+        "e-book",
+        "ebooks",
+        "audiobook",
+        "audiobooks",
+        "literature",
+        "workbook",
+        "workbooks",
+        "encyclopedia",
+        "encyclopedias",
     ),
 
     "housing": (
@@ -9274,7 +9305,7 @@ INCOME_CATEGORIES_EN = {
 # ============================================================
 
 EXPENSE_CATEGORIES_RU = {
-    "food": "🍔 Продукты и еда",
+    "food": "🍔 Продукты и напитки",
     "restaurants": "🍽 Рестораны и кафе",
     "transport": "🚕 Транспорт",
     "housing": "🏠 Жильё",
@@ -9307,7 +9338,7 @@ EXPENSE_CATEGORIES_RU = {
 
 
 EXPENSE_CATEGORIES_EN = {
-    "food": "🍔 Food & groceries",
+    "food": "🍔 Food & Drinks",
     "restaurants": "🍽 Restaurants & cafes",
     "transport": "🚕 Transport",
     "housing": "🏠 Housing",
@@ -16525,7 +16556,7 @@ INCOME_CATEGORIES_EN = {
 # ============================================================
 
 EXPENSE_CATEGORIES_RU = {
-    "food": "🍔 Продукты и еда",
+    "food": "🍔 Продукты и напитки",
     "restaurants": "🍽 Рестораны и кафе",
     "transport": "🚕 Транспорт",
     "housing": "🏠 Жильё",
@@ -16558,7 +16589,7 @@ EXPENSE_CATEGORIES_RU = {
 
 
 EXPENSE_CATEGORIES_EN = {
-    "food": "🍔 Food & groceries",
+    "food": "🍔 Food & Drinks",
     "restaurants": "🍽 Restaurants & cafes",
     "transport": "🚕 Transport",
     "housing": "🏠 Housing",
@@ -16669,7 +16700,7 @@ INCOME_CATEGORIES_EN = {
 
 
 EXPENSE_CATEGORIES_RU = {
-    "food": "🍔 Продукты и еда",
+    "food": "🍔 Продукты и напитки",
     "restaurants": "🍽 Рестораны и кафе",
     "transport": "🚕 Транспорт",
     "housing": "🏠 Жильё",
@@ -16702,7 +16733,7 @@ EXPENSE_CATEGORIES_RU = {
 
 
 EXPENSE_CATEGORIES_EN = {
-    "food": "🍔 Food & groceries",
+    "food": "🍔 Food & Drinks",
     "restaurants": "🍽 Restaurants & cafes",
     "transport": "🚕 Transport",
     "housing": "🏠 Housing",
@@ -18295,7 +18326,7 @@ def get_category_display_name(
         # РАСХОДЫ
         # ----------------------------------------------------
 
-        "food": "🍔 Продукты и еда",
+        "food": "🍔 Продукты и напитки",
         "restaurants": "🍽 Рестораны и кафе",
         "transport": "🚕 Транспорт",
         "housing": "🏠 Жильё",
@@ -18349,7 +18380,7 @@ def get_category_display_name(
         # EXPENSES
         # ----------------------------------------------------
 
-        "food": "🍔 Food & groceries",
+        "food": "🍔 Food & Drinks",
         "restaurants": "🍽 Restaurants & cafes",
         "transport": "🚕 Transport",
         "housing": "🏠 Housing",
