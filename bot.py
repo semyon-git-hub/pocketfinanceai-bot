@@ -9029,7 +9029,7 @@ EXPENSE_CATEGORIES_RU = {
     "fuel": "⛽ Топливо",
     "car": "🚗 Автомобиль",
     "home": "🛋 Дом",
-    "electronics": "💻 Техника",
+    "technology": "💻 Техника",
     "gifts": "🎁 Подарки",
     "pets": "🐾 Животные",
     "sports": "⚽ Спорт",
