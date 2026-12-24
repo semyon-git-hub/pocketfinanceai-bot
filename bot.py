@@ -8280,6 +8280,16 @@ CURRENCY_ALIASES = {
     ),
 }
 
+def _find_currency_alias_matches(text: str, alias: str):
+    text_lower = text.lower()
+    alias_lower = alias.lower()
+
+    if any(char.isalnum() for char in alias_lower):
+        pattern = rf"(?<!\w){re.escape(alias_lower)}(?!\w)"
+    else:
+        pattern = re.escape(alias_lower)
+
+    return list(re.finditer(pattern, text_lower))
 
 RUB_MINOR_WORDS = {
     "копейка",
@@ -8298,6 +8308,17 @@ USD_MINOR_WORDS = {
     "цента",
     "центов",
 }
+
+def _find_currency_alias_matches(text: str, alias: str):
+    text_lower = text.lower()
+    alias_lower = alias.lower()
+
+    if any(char.isalnum() for char in alias_lower):
+        pattern = rf"(?<![A-Za-zА-Яа-яЁё]){re.escape(alias_lower)}(?![A-Za-zА-Яа-яЁё])"
+    else:
+        pattern = re.escape(alias_lower)
+
+    return list(re.finditer(pattern, text_lower))
 
 # ============================================================
 # РУССКИЕ ЧИСЛА
@@ -8446,14 +8467,11 @@ ENGLISH_SCALE_WORDS = {
 # ============================================================
 
 def find_currency_mentions(text: str):
-    text_lower = text.lower()
     found = []
 
     for currency, aliases in CURRENCY_ALIASES.items():
-
         for alias in aliases:
-
-            if alias in text_lower:
+            if _find_currency_alias_matches(text, alias):
                 found.append(currency)
                 break
 
@@ -8977,10 +8995,7 @@ def extract_numeric_amount(text: str):
 
         for alias in aliases:
 
-            for match in re.finditer(
-                re.escape(alias),
-                text_lower,
-            ):
+            for match in _find_currency_alias_matches(text, alias):
                 currency_positions.append(
                     match.start()
                 )
@@ -9066,10 +9081,7 @@ def _find_currency_word_position(
 
     for alias in CURRENCY_ALIASES[currency]:
 
-        for match in re.finditer(
-            re.escape(alias),
-            text_lower,
-        ):
+        for match in _find_currency_alias_matches(text, alias):
 
             positions.append(
                 (
