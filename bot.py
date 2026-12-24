@@ -3749,8 +3749,8 @@ TEXTS = {
             "Примеры:\n"
             "Заработная плата 45 000 рублей\n"
             "Заработная плата 45 000 долларов\n\n"
-            "Вы можете описать операцию обычным текстом. "
-            "Данные будут обработаны автоматически.",
+            "Введите информацию только текстовым сообщением. "
+            "Аудиосообщения не поддерживаются. Для добавления операции по чеку используйте кнопку «По чеку».",
 
         "expense_amount":
             "💸 Регистрация расхода\n\n"
@@ -3761,8 +3761,8 @@ TEXTS = {
             "Примеры:\n"
             "Еда 1 000 рублей\n"
             "Еда 1 000 долларов\n\n"
-            "Вы можете описать операцию обычным текстом. "
-            "Данные будут обработаны автоматически.",
+            "Введите информацию только текстовым сообщением. "
+            "Аудиосообщения не поддерживаются. Для добавления операции по чеку используйте кнопку «По чеку».",
 
 
         "invalid_amount":
@@ -3971,8 +3971,8 @@ TEXTS = {
             "Examples:\n"
             "Salary 45,000 rubles\n"
             "Salary 45,000 dollars\n\n"
-            "You can describe the transaction in plain text. "
-            "The details will be processed automatically.",
+            "Enter the information using text messages only. "
+            "Voice messages are not supported. To add a transaction from a receipt, use the «Receipt Scan» button.",
 
         "expense_amount":
             "💸 Expense entry\n\n"
@@ -3983,9 +3983,8 @@ TEXTS = {
             "Examples:\n"
             "Food 1,000 rubles\n"
             "Food 1,000 dollars\n\n"
-            "You can describe the transaction in plain text. "
-            "The details will be processed automatically.",
-
+            "Enter the information using text messages only. "
+            "Voice messages are not supported. To add a transaction from a receipt, use the «Receipt Scan» button.",
 
         "invalid_amount":
             "❌ Could not determine a valid amount.\n\n"
