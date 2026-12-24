@@ -1371,6 +1371,11 @@ CATEGORY_KEYWORDS = {
         "сырники",
         "блинчики",
         "пончики",
+        "старбакс",
+        "старбакса",
+        "старбаксе",
+        "старбаксу",
+
         # English
         "food",
         "groceries",
@@ -1595,6 +1600,7 @@ CATEGORY_KEYWORDS = {
         "brownie",
         "cupcake",
         "milkshake",
+        "starbucks",
     ),
 
     "transport": (
