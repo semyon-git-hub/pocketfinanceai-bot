@@ -251,7 +251,7 @@ EXPENSE_CATEGORIES_RU = {
     "pets": "🐾 Животные",
     "sports": "⚽ Спорт",
     "beauty": "💄 Красота",
-    "taxes": "🧾 Налоги",
+    "taxes": "🏛️ Налоги и обязательные платежи",
     "loans": "💳 Кредиты",
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
@@ -284,7 +284,7 @@ EXPENSE_CATEGORIES_EN = {
     "pets": "🐾 Pets",
     "sports": "⚽ Sports",
     "beauty": "💄 Beauty",
-    "taxes": "🧾 Taxes",
+    "taxes": "🏛️ Taxes and mandatory payments",
     "loans": "💳 Loans",
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
@@ -352,7 +352,7 @@ async def openrouter_detect_category(
 - pets — корм, игрушки, ветеринарные услуги и другие расходы на домашних животных.
 - sports — спортивный инвентарь, тренировки, абонементы и занятия спортом.
 - beauty — косметика, парфюмерия, средства ухода, парикмахерские и косметические услуги.
-- taxes — налоги, налоговые сборы и обязательные налоговые платежи.
+- taxes — налоги, штрафы, пени, государственные пошлины и обязательные сборы.
 - loans — погашение кредитов, займов и задолженностей.
 - insurance — страховые полисы и страховые взносы.
 - investments — покупка акций, облигаций, криптовалюты и других инвестиционных активов.
@@ -9297,7 +9297,7 @@ EXPENSE_CATEGORIES_RU = {
     "pets": "🐾 Животные",
     "sports": "⚽ Спорт",
     "beauty": "💄 Красота",
-    "taxes": "🧾 Налоги",
+    "taxes": "🏛️ Налоги и обязательные платежи",
     "loans": "💳 Кредиты",
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
@@ -9330,7 +9330,7 @@ EXPENSE_CATEGORIES_EN = {
     "pets": "🐾 Pets",
     "sports": "⚽ Sports",
     "beauty": "💄 Beauty",
-    "taxes": "🧾 Taxes",
+    "taxes": "🏛️ Taxes and mandatory payments",
     "loans": "💳 Loans",
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
@@ -16548,7 +16548,7 @@ EXPENSE_CATEGORIES_RU = {
     "pets": "🐾 Животные",
     "sports": "⚽ Спорт",
     "beauty": "💄 Красота",
-    "taxes": "🧾 Налоги",
+    "taxes": "🏛️ Налоги и обязательные платежи",
     "loans": "💳 Кредиты",
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
@@ -16581,7 +16581,7 @@ EXPENSE_CATEGORIES_EN = {
     "pets": "🐾 Pets",
     "sports": "⚽ Sports",
     "beauty": "💄 Beauty",
-    "taxes": "🧾 Taxes",
+    "taxes": "🏛️ Taxes and mandatory payments",
     "loans": "💳 Loans",
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
@@ -16692,7 +16692,7 @@ EXPENSE_CATEGORIES_RU = {
     "pets": "🐾 Животные",
     "sports": "⚽ Спорт",
     "beauty": "💄 Красота",
-    "taxes": "🧾 Налоги",
+    "taxes": "🏛️ Налоги и обязательные платежи",
     "loans": "💳 Кредиты",
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
@@ -16725,7 +16725,7 @@ EXPENSE_CATEGORIES_EN = {
     "pets": "🐾 Pets",
     "sports": "⚽ Sports",
     "beauty": "💄 Beauty",
-    "taxes": "🧾 Taxes",
+    "taxes": "🏛️ Taxes and mandatory payments",
     "loans": "💳 Loans",
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
@@ -18318,7 +18318,7 @@ def get_category_display_name(
         "pets": "🐾 Животные",
         "sports": "⚽ Спорт",
         "beauty": "💄 Красота",
-        "taxes": "🧾 Налоги",
+        "taxes": "🏛️ Налоги и обязательные платежи",
         "loans": "💳 Кредиты",
         "insurance": "🛡 Страхование",
         "investments": "📈 Инвестиции",
@@ -18372,7 +18372,7 @@ def get_category_display_name(
         "pets": "🐾 Pets",
         "sports": "⚽ Sports",
         "beauty": "💄 Beauty",
-        "taxes": "🧾 Taxes",
+        "taxes": "🏛️ Taxes and mandatory payments",
         "loans": "💳 Loans",
         "insurance": "🛡 Insurance",
         "investments": "📈 Investments",
