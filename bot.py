@@ -2485,6 +2485,20 @@ CATEGORY_KEYWORDS = {
 
     "travel": (
         # Русский
+        "билет на самолёт",
+        "билет на самолет",
+        "билеты на самолёт",
+        "билеты на самолет",
+        "авиабилет",
+        "авиабилеты",
+        "билет на поезд",
+        "билеты на поезд",
+        "билет на автобус",
+        "билеты на автобус",
+        "билет на электричку",
+        "билеты на электричку",
+        "билет на паром",
+        "билеты на паром",
         "отель",
         "гостиница",
         "авиабилет",
@@ -2512,6 +2526,16 @@ CATEGORY_KEYWORDS = {
         "билет на автобус",
 
         # English
+        "flight ticket",
+        "flight tickets",
+        "airline ticket",
+        "airline tickets",
+        "train ticket",
+        "train tickets",
+        "bus ticket",
+        "bus tickets",
+        "ferry ticket",
+        "ferry tickets",
         "travel",
         "hotel",
         "flight",
