@@ -27296,13 +27296,16 @@ def legal_documents_keyboard(
 async def legal_documents(
     callback: CallbackQuery,
 ):
+    await callback.answer()
+
     user_id = callback.from_user.id
     language = get_language(user_id)
 
     if not has_accepted_documents(user_id):
-        await callback.answer(
-            "Use /start first.",
-            show_alert=True,
+        await callback.message.answer(
+            "Пожалуйста, сначала используйте /start."
+            if language == "ru"
+            else "Please use /start first."
         )
         return
 
@@ -27318,18 +27321,19 @@ async def legal_documents(
             "юридическими документами ниже."
         )
 
-    await callback.answer()
+    keyboard = legal_documents_keyboard(language)
 
     try:
         await callback.message.edit_text(
             text,
-            reply_markup=legal_documents_keyboard(language),
+            reply_markup=keyboard,
             parse_mode="HTML",
         )
+
     except Exception:
         await callback.message.answer(
             text,
-            reply_markup=legal_documents_keyboard(language),
+            reply_markup=keyboard,
             parse_mode="HTML",
         )
 
