@@ -255,6 +255,8 @@ EXPENSE_CATEGORIES_RU = {
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
     "charity": "❤️ Благотворительность",
+    "services": "🛠️ Услуги",
+    "banking": "🏦 Банковские услуги",
     "other_expense": "➖ Другое",
 }
 
@@ -287,6 +289,8 @@ EXPENSE_CATEGORIES_EN = {
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
     "charity": "❤️ Charity",
+    "services": "🛠️ Services",
+    "banking": "🏦 Banking Services",
     "other_expense": "➖ Other",
 }
 
@@ -9541,6 +9545,8 @@ EXPENSE_CATEGORIES_RU = {
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
     "charity": "❤️ Благотворительность",
+    "services": "🛠️ Услуги",
+    "banking": "🏦 Банковские услуги",
     "other_expense": "➖ Другое",
 }
 
@@ -9563,7 +9569,7 @@ EXPENSE_CATEGORIES_EN = {
     "fuel": "⛽ Fuel",
     "car": "🚗 Car",
     "home": "🛋 Home",
-    "electronics": "💻 Technology",
+    "technology": "💻 Technology",
     "gifts": "🎁 Gifts",
     "pets": "🐾 Pets",
     "sports": "⚽ Sports",
@@ -9573,6 +9579,8 @@ EXPENSE_CATEGORIES_EN = {
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
     "charity": "❤️ Charity",
+    "services": "🛠️ Services",
+    "banking": "🏦 Banking Services",
     "other_expense": "➖ Other",
 }
 
@@ -16785,6 +16793,8 @@ EXPENSE_CATEGORIES_RU = {
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
     "charity": "❤️ Благотворительность",
+    "services": "🛠️ Услуги",
+    "banking": "🏦 Банковские услуги",
     "other_expense": "➖ Другое",
 }
 
@@ -16817,6 +16827,8 @@ EXPENSE_CATEGORIES_EN = {
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
     "charity": "❤️ Charity",
+    "services": "🛠️ Services",
+    "banking": "🏦 Banking Services",
     "other_expense": "➖ Other",
 }
 
@@ -16927,6 +16939,8 @@ EXPENSE_CATEGORIES_RU = {
     "insurance": "🛡 Страхование",
     "investments": "📈 Инвестиции",
     "charity": "❤️ Благотворительность",
+    "services": "🛠️ Услуги",
+    "banking": "🏦 Банковские услуги",
     "other_expense": "➖ Другое",
 }
 
@@ -16959,6 +16973,8 @@ EXPENSE_CATEGORIES_EN = {
     "insurance": "🛡 Insurance",
     "investments": "📈 Investments",
     "charity": "❤️ Charity",
+    "services": "🛠️ Services",
+    "banking": "🏦 Banking Services",
     "other_expense": "➖ Other",
 }
 
@@ -18552,6 +18568,7 @@ def get_category_display_name(
         "investments": "📈 Инвестиции",
         "charity": "❤️ Благотворительность",
         "services": "🛠️ Услуги",
+        "banking": "🏦 Банковские услуги",
         "other_expense": "➖ Другое",
     }
 
@@ -18605,6 +18622,7 @@ def get_category_display_name(
         "investments": "📈 Investments",
         "charity": "❤️ Charity",
         "services": "🛠️ Services",
+        "banking": "🏦 Banking Services",
         "other_expense": "➖ Other",
     }
 
