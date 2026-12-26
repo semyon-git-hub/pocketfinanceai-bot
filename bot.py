@@ -339,8 +339,7 @@ async def openrouter_detect_category(
 - education — обучение, образовательные курсы, учебники и другие учебные материалы.
 - entertainment — кино, концерты, музеи, видеоигры и другие развлечения.
 - subscriptions — регулярная или разовая оплата подписок на цифровые сервисы и платформы.
-- communication — мобильная связь, тарифы и пополнение баланса телефона.
-- internet — оплата домашнего или мобильного доступа к интернету.
+- communication — расходы на мобильную связь и интернет: тарифы, SIM-карты, звонки, SMS, пополнение баланса телефона, оплата домашнего и мобильного интернета и услуг интернет-провайдера.
 - travel — туристические поездки, гостиницы, экскурсии и расходы во время путешествий.
 - fuel — бензин, дизель, газ и зарядка электромобиля.
 - car — ремонт, техническое обслуживание, мойка, запчасти и другие расходы на автомобиль, кроме топлива.
@@ -901,7 +900,7 @@ other_expense или other_income.
 -> communication
 
 "оплатил домашний интернет"
--> internet
+-> communication
 
 "заплатил за Netflix"
 -> subscriptions
@@ -2452,15 +2451,25 @@ CATEGORY_KEYWORDS = {
     ),
 
     "communication": (
-        # Русский
+        # Русский — интернет
         "интернет",
+        "домашний интернет",
+        "мобильный интернет",
+        "оплата интернета",
+        "провайдер",
+        "интернет провайдер",
+        "вайфай",
+        "вай-фай",
+        "wifi",
+        "wi-fi",
+
+        # Русский — мобильная связь
         "телефонная связь",
         "мобильная связь",
         "тариф",
         "симка",
         "сим карту",
         "сим-карта",
-        "мобильный интернет",
         "связь",
         "пополнение телефона",
         "пополнение",
@@ -2474,12 +2483,20 @@ CATEGORY_KEYWORDS = {
         "смс",
         "оператор",
 
-        # English
+        # English — internet
+        "internet",
+        "home internet",
+        "mobile internet",
+        "internet provider",
+        "internet bill",
+        "broadband",
+        "wifi",
+        "wi-fi",
+        "provider",
+
+        # English — mobile communication
         "sim",
         "sim card",
-        "internet",
-        "mobile",
-        "mobile internet",
         "communication",
         "phone plan",
         "mobile plan",
@@ -9843,20 +9860,16 @@ def analyze_transaction_text(
             "category": "subscriptions",
         }
 
-    # Интернет
+    # Связь и интернет
     if any(word in text_lower for word in (
+        # Интернет
         "интернет",
         "провайдер",
         "wifi",
         "wi-fi",
         "internet",
-    )):
-        return {
-            "category": "internet",
-        }
 
-    # Мобильная связь
-    if any(word in text_lower for word in (
+        # Мобильная связь
         "мобильн",
         "симкарт",
         "сим-карт",
@@ -9868,7 +9881,6 @@ def analyze_transaction_text(
         return {
             "category": "communication",
         }
-
     # Коммунальные услуги
     if any(word in text_lower for word in (
         "жкх",
