@@ -27218,6 +27218,12 @@ def legal_documents_keyboard(
                 ],
                 [
                     InlineKeyboardButton(
+                        text="🔐 Privacy Policy",
+                        url=PRIVACY_POLICY_URL,
+                    )
+                ],
+                [
+                    InlineKeyboardButton(
                         text="🔐 Privacy Consent",
                         url=PRIVACY_CONSENT_URL,
                     )
@@ -27247,6 +27253,12 @@ def legal_documents_keyboard(
                 InlineKeyboardButton(
                     text="📄 Публичная оферта",
                     url=PUBLIC_OFFER_URL,
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="🔐 Политика конфиденциальности",
+                    url=PRIVACY_POLICY_URL,
                 )
             ],
             [
