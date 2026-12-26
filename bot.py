@@ -27286,7 +27286,53 @@ def legal_documents_keyboard(
         inline_keyboard=buttons
     )
 
-    
+# ============================================================
+# CALLBACK ЮРИДИЧЕСКИХ ДОКУМЕНТОВ
+# ============================================================
+
+@dp.callback_query(
+    F.data == "legal_documents"
+)
+async def legal_documents(
+    callback: CallbackQuery,
+):
+    user_id = callback.from_user.id
+    language = get_language(user_id)
+
+    if not has_accepted_documents(user_id):
+        await callback.answer(
+            "Use /start first.",
+            show_alert=True,
+        )
+        return
+
+    if language == "en":
+        text = (
+            "📄 <b>Legal documents</b>\n\n"
+            "You can review all legal documents below."
+        )
+    else:
+        text = (
+            "📄 <b>Юридические документы</b>\n\n"
+            "Вы можете ознакомиться со всеми "
+            "юридическими документами ниже."
+        )
+
+    await callback.answer()
+
+    try:
+        await callback.message.edit_text(
+            text,
+            reply_markup=legal_documents_keyboard(language),
+            parse_mode="HTML",
+        )
+    except Exception:
+        await callback.message.answer(
+            text,
+            reply_markup=legal_documents_keyboard(language),
+            parse_mode="HTML",
+        )
+
 # ============================================================
 # ИНФОРМАЦИЯ — КЛАВИАТУРА
 # ============================================================
