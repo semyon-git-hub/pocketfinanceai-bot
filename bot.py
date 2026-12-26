@@ -27200,71 +27200,74 @@ async def set_default_currency(
 def legal_documents_keyboard(
     language: str
 ):
+    documents_url = (
+        "https://semyon-git-hub.github.io/bot-documents/"
+    )
+
     if language == "en":
 
-        return InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text="📄 User Agreement",
-                        url=USER_AGREEMENT_URL,
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        text="📄 Public Offer",
-                        url=PUBLIC_OFFER_URL,
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        text="🔐 Privacy Policy",
-                        url=PRIVACY_POLICY_URL,
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        text="🔐 Privacy Consent",
-                        url=PRIVACY_CONSENT_URL,
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        text="⬅️ Back",
-                        callback_data="information",
-                    ),
-                    InlineKeyboardButton(
-                        text="🏠 Menu",
-                        callback_data="back_to_menu",
-                    ),
-                ],
-            ]
-        )
+        buttons = [
+            [
+                InlineKeyboardButton(
+                    text="📄 User Agreement",
+                    url=documents_url,
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="📄 Public Offer",
+                    url=documents_url,
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="🔐 Privacy Policy",
+                    url=documents_url,
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="🔐 Privacy Consent",
+                    url=documents_url,
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="⬅️ Back",
+                    callback_data="information",
+                ),
+                InlineKeyboardButton(
+                    text="🏠 Menu",
+                    callback_data="back_to_menu",
+                ),
+            ],
+        ]
 
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
+    else:
+
+        buttons = [
             [
                 InlineKeyboardButton(
                     text="📄 Пользовательское соглашение",
-                    url=USER_AGREEMENT_URL,
+                    url=documents_url,
                 )
             ],
             [
                 InlineKeyboardButton(
                     text="📄 Публичная оферта",
-                    url=PUBLIC_OFFER_URL,
+                    url=documents_url,
                 )
             ],
             [
                 InlineKeyboardButton(
                     text="🔐 Политика конфиденциальности",
-                    url=PRIVACY_POLICY_URL,
+                    url=documents_url,
                 )
             ],
             [
                 InlineKeyboardButton(
                     text="🔐 Согласие на обработку данных",
-                    url=PRIVACY_CONSENT_URL,
+                    url=documents_url,
                 )
             ],
             [
@@ -27278,54 +27281,12 @@ def legal_documents_keyboard(
                 ),
             ],
         ]
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=buttons
     )
 
 
-@dp.callback_query(
-    F.data == "legal_documents"
-)
-async def legal_documents(
-    callback: CallbackQuery,
-):
-    user_id = callback.from_user.id
-    language = get_language(
-        user_id
-    )
-
-    if language == "en":
-
-        text = (
-            "📄 Legal documents\n\n"
-            "You can view the documents below."
-        )
-
-    else:
-
-        text = (
-            "📄 Юридические документы\n\n"
-            "Вы можете ознакомиться с документами ниже."
-        )
-
-    await callback.answer()
-
-    try:
-
-        await callback.message.edit_text(
-            text,
-            reply_markup=legal_documents_keyboard(
-                language
-            ),
-        )
-
-    except Exception:
-
-        await callback.message.answer(
-            text,
-            reply_markup=legal_documents_keyboard(
-                language
-            ),
-        )
-        
 # ============================================================
 # ИНФОРМАЦИЯ — КЛАВИАТУРА
 # ============================================================
