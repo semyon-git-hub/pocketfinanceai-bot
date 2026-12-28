@@ -26910,6 +26910,235 @@ def donate_keyboard(language: str):
         inline_keyboard=buttons
     )
 
+# ============================================================
+# ОСТАВШЕЕСЯ ВРЕМЯ PREMIUM
+# ============================================================
+
+def get_premium_time_info(
+    telegram_id: int,
+    language: str,
+):
+    # Администратор и бессрочный Premium
+    if telegram_id == 6860467092:
+        return {"permanent": True}
+
+    connection = get_connection()
+
+    try:
+        ensure_payment_tables(connection)
+
+        cursor = connection.cursor()
+
+        # Проверяем бессрочный Premium
+        cursor.execute(
+            """
+            SELECT telegram_id
+            FROM permanent_premium
+            WHERE telegram_id = ?
+            """,
+            (telegram_id,),
+        )
+
+        if cursor.fetchone() is not None:
+            return {"permanent": True}
+
+        # Получаем дату окончания подписки
+        cursor.execute(
+            """
+            SELECT expires_at
+            FROM premium_subscriptions
+            WHERE telegram_id = ?
+            """,
+            (telegram_id,),
+        )
+
+        row = cursor.fetchone()
+
+    finally:
+        connection.close()
+
+    if row is None:
+        return None
+
+    expires_at = datetime.fromisoformat(row[0])
+
+    # Дата в БД сохраняется через datetime.now()
+    # без часового пояса. Поэтому воспринимаем её
+    # как локальное время сервера и переводим в UTC.
+    expires_at_utc = expires_at.astimezone(pytz.UTC)
+
+    # Считаем реальный остаток времени
+    now_utc = datetime.now(pytz.UTC)
+
+    remaining = expires_at_utc - now_utc
+
+    if remaining.total_seconds() <= 0:
+        return None
+
+    # Переводим дату окончания в часовой пояс пользователя
+    user_timezone = get_user_timezone_obj(
+        telegram_id
+    )
+
+    local_expires_at = expires_at_utc.astimezone(
+        user_timezone
+    )
+
+    days = remaining.days
+    hours = remaining.seconds // 3600
+    minutes = (remaining.seconds % 3600) // 60
+
+    # --------------------------------------------------------
+    # РУССКИЙ ЯЗЫК
+    # --------------------------------------------------------
+
+    if language == "ru":
+
+        def plural_ru(number, forms):
+
+            number = abs(number) % 100
+
+            if 11 <= number <= 14:
+                return forms[2]
+
+            number %= 10
+
+            if number == 1:
+                return forms[0]
+
+            if 2 <= number <= 4:
+                return forms[1]
+
+            return forms[2]
+
+        parts = []
+
+        if days > 0:
+            parts.append(
+                f"{days} "
+                f"{plural_ru(days, ('день', 'дня', 'дней'))}"
+            )
+
+            if hours > 0:
+                parts.append(
+                    f"{hours} "
+                    f"{plural_ru(hours, ('час', 'часа', 'часов'))}"
+                )
+
+        else:
+
+            if hours > 0:
+                parts.append(
+                    f"{hours} "
+                    f"{plural_ru(hours, ('час', 'часа', 'часов'))}"
+                )
+
+            if minutes > 0:
+                parts.append(
+                    f"{minutes} "
+                    f"{plural_ru(minutes, ('минута', 'минуты', 'минут'))}"
+                )
+
+        remaining_text = (
+            " ".join(parts)
+            if parts
+            else "менее минуты"
+        )
+
+        months_ru = (
+            "января",
+            "февраля",
+            "марта",
+            "апреля",
+            "мая",
+            "июня",
+            "июля",
+            "августа",
+            "сентября",
+            "октября",
+            "ноября",
+            "декабря",
+        )
+
+        month_name = months_ru[
+            local_expires_at.month - 1
+        ]
+
+        expiration_text = (
+            f"{local_expires_at.day} "
+            f"{month_name} "
+            f"{local_expires_at.year} г., "
+            f"{local_expires_at:%H:%M}"
+        )
+
+    # --------------------------------------------------------
+    # ENGLISH
+    # --------------------------------------------------------
+
+    else:
+
+        parts = []
+
+        if days > 0:
+            parts.append(
+                f"{days} {'day' if days == 1 else 'days'}"
+            )
+
+            if hours > 0:
+                parts.append(
+                    f"{hours} {'hour' if hours == 1 else 'hours'}"
+                )
+
+        else:
+
+            if hours > 0:
+                parts.append(
+                    f"{hours} {'hour' if hours == 1 else 'hours'}"
+                )
+
+            if minutes > 0:
+                parts.append(
+                    f"{minutes} {'minute' if minutes == 1 else 'minutes'}"
+                )
+
+        remaining_text = (
+            " ".join(parts)
+            if parts
+            else "less than a minute"
+        )
+
+        months_en = (
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        )
+
+        month_name = months_en[
+            local_expires_at.month - 1
+        ]
+
+        expiration_text = (
+            f"{month_name} "
+            f"{local_expires_at.day}, "
+            f"{local_expires_at.year} at "
+            f"{local_expires_at:%H:%M}"
+        )
+
+    return {
+        "permanent": False,
+        "remaining": remaining_text,
+        "expires": expiration_text,
+    }
+
 
 # ============================================================
 # ЭКРАН PREMIUM
@@ -26923,6 +27152,12 @@ async def premium_callback(callback: CallbackQuery):
 
     active = is_premium_active(user_id)
 
+    premium_info = (
+        get_premium_time_info(user_id, language)
+        if active
+        else None
+    )
+
     if language == "en":
 
         text = (
@@ -26934,7 +27169,27 @@ async def premium_callback(callback: CallbackQuery):
         )
 
         if active:
-            text += "✅ Your Premium subscription is active.\n\n"
+
+            if premium_info and premium_info["permanent"]:
+
+                text += (
+                    "✅ Your Premium is active permanently.\n\n"
+                )
+
+            elif premium_info:
+
+                text += (
+                    "✅ Your Premium subscription is active.\n"
+                    f"⏳ Time remaining: {premium_info['remaining']}\n"
+                    f"Expires: {premium_info['expires']} "
+                    "(in your selected time zone).\n\n"
+                )
+
+            else:
+
+                text += (
+                    "✅ Your Premium subscription is active.\n\n"
+                )
 
         text += "Choose your subscription period:"
 
@@ -26949,7 +27204,27 @@ async def premium_callback(callback: CallbackQuery):
         )
 
         if active:
-            text += "✅ Ваша подписка Premium активна.\n\n"
+
+            if premium_info and premium_info["permanent"]:
+
+                text += (
+                    "✅ Бессрочный Premium активен.\n\n"
+                )
+
+            elif premium_info:
+
+                text += (
+                    "✅ Ваша подписка Premium активна.\n"
+                    f"⏳ Осталось: {premium_info['remaining']}\n"
+                    f"До {premium_info['expires']} "
+                    "(по вашему часовому поясу).\n\n"
+                )
+
+            else:
+
+                text += (
+                    "✅ Ваша подписка Premium активна.\n\n"
+                )
 
         text += "Выберите срок подписки:"
 
