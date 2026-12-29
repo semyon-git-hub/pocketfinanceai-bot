@@ -10065,6 +10065,8 @@ INCOME_CATEGORY_KEYWORDS = {
         "accidentally found money",
         "accidentally found cash",
     ),
+}
+
 
 # ============================================================
 # ЛОКАЛЬНОЕ ОПРЕДЕЛЕНИЕ КАТЕГОРИИ
