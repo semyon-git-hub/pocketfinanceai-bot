@@ -23664,69 +23664,102 @@ async def expense_text_input(
         )
         return
 
-    # РАСПОЗНАВАНИЕ СУММЫ И КАТЕГОРИИ
+    # ВРЕМЕННОЕ УВЕДОМЛЕНИЕ
 
-    parsed = await parse_transaction_text(
-        text=text,
-        transaction_type="expense",
-        language=language,
+    progress_message = await message.answer(
+        "⏳ Получил сообщение. Начинаю обработку..."
+        if language == "ru"
+        else "⏳ Message received. Starting processing..."
     )
 
-    amount = parsed.get("amount")
-    category = parsed.get("category")
+    try:
 
-    if amount is None:
-        await message.answer(
-            "I couldn't determine the monetary amount. "
-            "Please include the expense amount."
-            if language == "en"
-            else "Не удалось определить сумму. Укажите сумму расхода."
+        # РАСПОЗНАВАНИЕ СУММЫ И КАТЕГОРИИ
+
+        await progress_message.edit_text(
+            "🔎 Анализирую сумму, валюту и категорию..."
+            if language == "ru"
+            else "🔎 Analyzing amount, currency and category..."
         )
-        return
 
-    # ОПРЕДЕЛЕНИЕ ВАЛЮТЫ
-
-    currencies = find_currency_mentions(text)
-
-    if len(currencies) > 1:
-        await message.answer(
-            "Please specify only one currency: RUB or USD."
-            if language == "en"
-            else "Укажите только одну валюту: RUB или USD."
+        parsed = await parse_transaction_text(
+            text=text,
+            transaction_type="expense",
+            language=language,
         )
-        return
 
-    currency = (
-        currencies[0]
-        if currencies
-        else get_default_currency(user_id)
-    )
+        amount = parsed.get("amount")
+        category = parsed.get("category")
 
-    if currency not in {"RUB", "USD"}:
-        currency = "RUB"
+        if amount is None:
+            await message.answer(
+                "I couldn't determine the monetary amount. "
+                "Please include the expense amount."
+                if language == "en"
+                else "Не удалось определить сумму. Укажите сумму расхода."
+            )
+            return
 
-    # СОХРАНЕНИЕ ДАННЫХ В FSM
+        # ОПРЕДЕЛЕНИЕ ВАЛЮТЫ
 
-    await state.update_data(
-        transaction_type="expense",
-        amount=amount,
-        currency=currency,
-        category=category,
-        comment=text,
-        raw_text=text,
-    )
+        currencies = find_currency_mentions(text)
 
-    # УДАЛЕНИЕ СООБЩЕНИЙ ВВОДА
-    await delete_operation_input_messages(
-        message,
-        state,
-    )
+        if len(currencies) > 1:
+            await message.answer(
+                "Please specify only one currency: RUB or USD."
+                if language == "en"
+                else "Укажите только одну валюту: RUB или USD."
+            )
+            return
 
-    # ПОКАЗ ПРЕДВАРИТЕЛЬНОГО ПРОСМОТРА
-    await show_transaction_confirmation(
-        message,
-        state,
-    )
+        currency = (
+            currencies[0]
+            if currencies
+            else get_default_currency(user_id)
+        )
+
+        if currency not in {"RUB", "USD"}:
+            currency = "RUB"
+
+        # СОХРАНЕНИЕ ДАННЫХ В FSM
+
+        await state.update_data(
+            transaction_type="expense",
+            amount=amount,
+            currency=currency,
+            category=category,
+            comment=text,
+            raw_text=text,
+        )
+
+        await progress_message.edit_text(
+            "📝 Подготавливаю операцию..."
+            if language == "ru"
+            else "📝 Preparing the transaction..."
+        )
+
+        # УДАЛЕНИЕ СООБЩЕНИЙ ВВОДА
+
+        await delete_operation_input_messages(
+            message,
+            state,
+        )
+
+        # ПОКАЗ ПРЕДВАРИТЕЛЬНОГО ПРОСМОТРА
+
+        await show_transaction_confirmation(
+            message,
+            state,
+        )
+
+    finally:
+
+        # УДАЛЕНИЕ ВРЕМЕННОГО УВЕДОМЛЕНИЯ
+
+        try:
+            await progress_message.delete()
+        except Exception:
+            pass
 
 # ============================================================
 # ВЫБОР ЯЗЫКА
