@@ -195,6 +195,7 @@ INCOME_CATEGORIES_RU = {
     "salary": "💼 Зарплата",
     "freelance": "💻 Фриланс",
     "business": "🏢 Бизнес",
+    "sale": "📦 Продажа",
     "scholarship": "🎓 Стипендия",
     "pension": "👴 Пенсия",
     "benefits": "💳 Пособия",
@@ -211,6 +212,7 @@ INCOME_CATEGORIES_EN = {
     "salary": "💼 Salary",
     "freelance": "💻 Freelance",
     "business": "🏢 Business",
+    "sale": "📦 Sale",
     "scholarship": "🎓 Scholarship",
     "pension": "👴 Pension",
     "benefits": "💳 Benefits",
@@ -320,11 +322,11 @@ async def openrouter_detect_category(
 - scholarship — стипендия и выплаты за обучение.
 - pension — пенсия.
 - benefits — государственные пособия, социальные выплаты и материальная помощь.
-- investment — доход от продажи акций, облигаций и других инвестиционных активов.
+- investment — доход от инвестиций, включая дивиденды, купонные выплаты и прибыль от продажи акций, облигаций и других инвестиционных активов.
 - rent_income — деньги, полученные за сдачу недвижимости или имущества в аренду.
 - gift — полученные в подарок деньги.
 - refund — возврат ранее потраченных или ошибочно списанных денег.
-- interest — проценты по банковским вкладам, накопительным счетам и другим процентным инструментам.
+- interest — полученные проценты по банковским вкладам, депозитам, накопительным счетам и другим процентным инструментам. Не используй эту категорию для дивидендов и купонных выплат по облигациям.
 - other_income — доход, который невозможно отнести ни к одной из перечисленных категорий.
 """
     else:
@@ -358,6 +360,7 @@ async def openrouter_detect_category(
 - insurance — страховые полисы и страховые взносы.
 - investments — покупка акций, облигаций, криптовалюты и других инвестиционных активов.
 - charity — пожертвования и благотворительные взносы.
+- services — оплата услуг специалистов и организаций: парикмахеров, барберов, мастеров маникюра, фотографов, сантехников, электриков, уборщиков, грузчиков, курьеров, юристов, нотариусов, переводчиков, нянь, ремонтных мастеров и других исполнителей. Не используй эту категорию для медицинских, образовательных или автомобильных услуг, если они относятся к более конкретным категориям.
 - banking — банковские комиссии и сборы, комиссии за переводы и снятие наличных, обслуживание банковских карт и счетов, выпуск и перевыпуск карт, SMS- и мобильный банк, конвертация валюты и другие платные банковские услуги.
 - other_expense — расход, который невозможно отнести ни к одной из перечисленных категорий.
 """
@@ -9386,6 +9389,7 @@ async def detect_transaction_category(
             "investment",
             "rent_income",
             "gift",
+            "sale",
             "refund",
             "interest",
             "other_income",
@@ -15185,6 +15189,7 @@ INCOME_CATEGORIES_RU = {
     "salary": "💼 Зарплата",
     "freelance": "💻 Фриланс",
     "business": "🏢 Бизнес",
+    "sale": "📦 Продажа",
     "scholarship": "🎓 Стипендия",
     "pension": "👴 Пенсия",
     "benefits": "💳 Пособия",
@@ -15201,6 +15206,7 @@ INCOME_CATEGORIES_EN = {
     "salary": "💼 Salary",
     "freelance": "💻 Freelance",
     "business": "🏢 Business",
+    "sale": "📦 Sale",
     "scholarship": "🎓 Scholarship",
     "pension": "👴 Pension",
     "benefits": "💳 Benefits",
@@ -22433,6 +22439,7 @@ INCOME_CATEGORIES_RU = {
     "salary": "💼 Зарплата",
     "freelance": "💻 Фриланс",
     "business": "🏢 Бизнес",
+    "sale": "📦 Продажа",
     "scholarship": "🎓 Стипендия",
     "pension": "👴 Пенсия",
     "benefits": "💳 Пособия",
@@ -22449,6 +22456,7 @@ INCOME_CATEGORIES_EN = {
     "salary": "💼 Salary",
     "freelance": "💻 Freelance",
     "business": "🏢 Business",
+    "sale": "📦 Sale",
     "scholarship": "🎓 Scholarship",
     "pension": "👴 Pension",
     "benefits": "💳 Benefits",
@@ -22583,6 +22591,7 @@ INCOME_CATEGORIES_RU = {
     "salary": "💼 Зарплата",
     "freelance": "💻 Фриланс",
     "business": "🏢 Бизнес",
+    "sale": "📦 Продажа",
     "scholarship": "🎓 Стипендия",
     "pension": "👴 Пенсия",
     "benefits": "💳 Пособия",
@@ -22599,6 +22608,7 @@ INCOME_CATEGORIES_EN = {
     "salary": "💼 Salary",
     "freelance": "💻 Freelance",
     "business": "🏢 Business",
+    "sale": "📦 Sale",
     "scholarship": "🎓 Scholarship",
     "pension": "👴 Pension",
     "benefits": "💳 Benefits",
