@@ -23664,102 +23664,69 @@ async def expense_text_input(
         )
         return
 
-    # ВРЕМЕННОЕ УВЕДОМЛЕНИЕ
+    # РАСПОЗНАВАНИЕ СУММЫ И КАТЕГОРИИ
 
-    progress_message = await message.answer(
-        "⏳ Получил сообщение. Начинаю обработку..."
-        if language == "ru"
-        else "⏳ Message received. Starting processing..."
+    parsed = await parse_transaction_text(
+        text=text,
+        transaction_type="expense",
+        language=language,
     )
 
-    try:
+    amount = parsed.get("amount")
+    category = parsed.get("category")
 
-        # РАСПОЗНАВАНИЕ СУММЫ И КАТЕГОРИИ
-
-        await progress_message.edit_text(
-            "🔎 Анализирую сумму, валюту и категорию..."
-            if language == "ru"
-            else "🔎 Analyzing amount, currency and category..."
+    if amount is None:
+        await message.answer(
+            "I couldn't determine the monetary amount. "
+            "Please include the expense amount."
+            if language == "en"
+            else "Не удалось определить сумму. Укажите сумму расхода."
         )
+        return
 
-        parsed = await parse_transaction_text(
-            text=text,
-            transaction_type="expense",
-            language=language,
+    # ОПРЕДЕЛЕНИЕ ВАЛЮТЫ
+
+    currencies = find_currency_mentions(text)
+
+    if len(currencies) > 1:
+        await message.answer(
+            "Please specify only one currency: RUB or USD."
+            if language == "en"
+            else "Укажите только одну валюту: RUB или USD."
         )
+        return
 
-        amount = parsed.get("amount")
-        category = parsed.get("category")
+    currency = (
+        currencies[0]
+        if currencies
+        else get_default_currency(user_id)
+    )
 
-        if amount is None:
-            await message.answer(
-                "I couldn't determine the monetary amount. "
-                "Please include the expense amount."
-                if language == "en"
-                else "Не удалось определить сумму. Укажите сумму расхода."
-            )
-            return
+    if currency not in {"RUB", "USD"}:
+        currency = "RUB"
 
-        # ОПРЕДЕЛЕНИЕ ВАЛЮТЫ
+    # СОХРАНЕНИЕ ДАННЫХ В FSM
 
-        currencies = find_currency_mentions(text)
+    await state.update_data(
+        transaction_type="expense",
+        amount=amount,
+        currency=currency,
+        category=category,
+        comment=text,
+        raw_text=text,
+    )
 
-        if len(currencies) > 1:
-            await message.answer(
-                "Please specify only one currency: RUB or USD."
-                if language == "en"
-                else "Укажите только одну валюту: RUB или USD."
-            )
-            return
+    # УДАЛЕНИЕ СООБЩЕНИЙ ВВОДА
+    await delete_operation_input_messages(
+        message,
+        state,
+    )
 
-        currency = (
-            currencies[0]
-            if currencies
-            else get_default_currency(user_id)
-        )
-
-        if currency not in {"RUB", "USD"}:
-            currency = "RUB"
-
-        # СОХРАНЕНИЕ ДАННЫХ В FSM
-
-        await state.update_data(
-            transaction_type="expense",
-            amount=amount,
-            currency=currency,
-            category=category,
-            comment=text,
-            raw_text=text,
-        )
-
-        await progress_message.edit_text(
-            "📝 Подготавливаю операцию..."
-            if language == "ru"
-            else "📝 Preparing the transaction..."
-        )
-
-        # УДАЛЕНИЕ СООБЩЕНИЙ ВВОДА
-
-        await delete_operation_input_messages(
-            message,
-            state,
-        )
-
-        # ПОКАЗ ПРЕДВАРИТЕЛЬНОГО ПРОСМОТРА
-
-        await show_transaction_confirmation(
-            message,
-            state,
-        )
-
-    finally:
-
-        # УДАЛЕНИЕ ВРЕМЕННОГО УВЕДОМЛЕНИЯ
-
-        try:
-            await progress_message.delete()
-        except Exception:
-            pass
+    # ПОКАЗ ПРЕДВАРИТЕЛЬНОГО ПРОСМОТРА
+    await show_transaction_confirmation(
+        message,
+        state,
+    )
 
 # ============================================================
 # ВЫБОР ЯЗЫКА
@@ -25163,7 +25130,7 @@ def get_category_display_name(
         "salary": "💼 Salary",
         "freelance": "💻 Freelance",
         "business": "🏢 Business",
-        "sale": "📦 Sale",
+        
         "scholarship": "🎓 Scholarship",
         "pension": "👴 Pension",
         "benefits": "💳 Benefits",
