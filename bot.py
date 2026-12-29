@@ -9378,14 +9378,16 @@ async def detect_transaction_category(
 
         allowed_categories = {
             "salary",
+            "freelance",
             "business",
+            "scholarship",
+            "pension",
             "benefits",
             "investment",
+            "rent_income",
             "gift",
-            "sale",
-            "inheritance",
             "refund",
-            "found_money",
+            "interest",
             "other_income",
             "unclear",
         }
@@ -9414,7 +9416,6 @@ async def detect_transaction_category(
         "entertainment",
         "subscriptions",
         "communication",
-        "internet",
         "travel",
         "fuel",
         "car",
@@ -9429,6 +9430,8 @@ async def detect_transaction_category(
         "insurance",
         "investments",
         "charity",
+        "services",
+        "banking",
         "other_expense",
         "unclear",
     }
